@@ -5,11 +5,11 @@
 // so expanded rows, sparklines and reveals survive every change.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, countTo, roll, usd0, usd2, pct1, onPot, day, daysBetween, esc, logoHtml } from "./shell.js?v=50";
-import { live, state } from "./live.js?v=50";
-import { derive, blendedPct, today, exitPx, lastAdd, cashPct, share, bankedPct, sizePts, contribPts } from "./roi.js?v=50";
-import { potUsd } from "./cashpick.js?v=50";
-import { history } from "./history.js?v=50";
+import { initShell, observeReveals, onReveal, countTo, roll, usd0, usd2, pct1, onPot, day, daysBetween, esc, logoHtml } from "./shell.js?v=51";
+import { live, state } from "./live.js?v=51";
+import { derive, blendedPct, today, exitPx, lastAdd, cashPct, share, bankedPct, sizePts, contribPts } from "./roi.js?v=51";
+import { potUsd } from "./cashpick.js?v=51";
+import { history } from "./history.js?v=51";
 
 initShell();
 
@@ -21,8 +21,9 @@ document.querySelectorAll(".lhead h1 .w").forEach(w => {
   w.innerHTML = [...w.textContent].map(ch => `<span class="ch" style="--i:${ci++}">${esc(ch)}</span>`).join("");
 });
 // the header: a calm line maze, no path through it
-import("./maze.js?v=50")
-  .then(m => m.startMaze($("#lmaze"), { cols: 12, rows: 9, seed: 20260815, spin: 0.035, fit: 1, path: false }))
+import("./maze.js?v=51")
+  .then(m => m.startMaze($("#lmaze"), { cols: 12, rows: 9, seed: 20260815, spin: 0.035, path: false,
+    box: m.freeBox($("#lmaze"), $(".lhead .kicker"), document.querySelectorAll(".lhead h1 .w"), { bottom: 110 }) }))   // 110: the tiles overlap the header
   .catch(err => console.warn("3D maze unavailable:", err));
 
 const list = $("#calls"), tally = $("#tally"), emptyEl = $("#empty"), countEl = $("#count");
@@ -265,7 +266,7 @@ list.addEventListener("click", (e) => {
   const s = e.target.closest("[data-share]");
   if (s) {   // the manager's picture of this call for WhatsApp
     const t = byId.get(s.dataset.share);
-    if (t) import("./card.js?v=50").then(m => m.shareCall(t)).catch(err => console.error("share card failed:", err));
+    if (t) import("./card.js?v=51").then(m => m.shareCall(t)).catch(err => console.error("share card failed:", err));
     return;
   }
   const b = e.target.closest(".call-head");

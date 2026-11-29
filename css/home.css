@@ -32,9 +32,10 @@
 .hero-in{opacity:0;transform:translateY(20px);animation:fadeUp 1s var(--ease-out) forwards;animation-delay:var(--d,0s)}
 @keyframes fadeUp{to{opacity:1;transform:none}}
 .hero-ticker{position:relative;z-index:1}
+/* the maze sits above the copy (set by maze.js): the paper fades up from the bottom instead */
+.hero-media[data-at="top"]~.hero-shade{background:linear-gradient(0deg,var(--canvas) 0%,rgba(var(--canvas-rgb),.94) 40%,rgba(var(--canvas-rgb),.2) 62%,rgba(var(--canvas-rgb),0) 100%)}
 @media (max-width:720px){
   .hero{justify-content:flex-end}
-  .hero-shade{background:linear-gradient(0deg,var(--canvas) 0%,rgba(var(--canvas-rgb),.94) 40%,rgba(var(--canvas-rgb),.2) 62%,rgba(var(--canvas-rgb),0) 100%)}
   .hero-inner{padding-top:46vh}
   .hero-inner .btn-row .btn{flex:1;padding:0 14px;text-align:center}
 }

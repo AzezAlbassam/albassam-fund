@@ -6,10 +6,10 @@
 // With no ?m it shows the last finished month.
 // ============================================================
 
-import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=50";
-import { live, state } from "./live.js?v=50";
-import { today, wtOn, contribPts } from "./roi.js?v=50";
-import { loadRace, monthly } from "./series.js?v=50";
+import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=51";
+import { live, state } from "./live.js?v=51";
+import { today, wtOn, contribPts } from "./roi.js?v=51";
+import { loadRace, monthly } from "./series.js?v=51";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -108,7 +108,7 @@ function paint(M) {
     `<span class="r"><b class="${t.finalPct < 0 ? "neg" : ""}">${pct1(t.finalPct)}</b><small>${day(t.opened)} → ${day(t.closed || t.opened)}</small></span>`)).join("")
     : note(running ? "No call has closed yet this month." : "No call closed this month.", "li");
   $("rcOpened").innerHTML = opened.length ? opened.map(t => row(t,
-    `<span class="r"><b>${t.wt > 0 ? +wtOn(t, t.opened).toFixed(1) + "% of pot" : "Unsized"}</b><small>${t.wt > 0 ? "at open · " : ""}${day(t.opened)} ·${t.status === "closed" ? "closed since" : "still open"}</small></span>`)).join("")
+    `<span class="r"><b>${t.wt > 0 ? +wtOn(t, t.opened).toFixed(1) + "% of pot" : "Unsized"}</b><small>${t.wt > 0 ? "at open · " : ""}${day(t.opened)} · ${t.status === "closed" ? "closed since" : "still open"}</small></span>`)).join("")
     : note("No new call this month.", "li");
   observeReveals(document);
 }

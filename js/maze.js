@@ -5,7 +5,7 @@
 // bold line finds its way through and climbs out over the walls:
 // our fund's path through the market. Home hero (big) and the page
 // headers (smaller, calmer) all use it.
-//   const m = await startMaze(canvas, { labelsEl, cols, rows, seed });
+//   const m = await startMaze(canvas, { labelsEl, cols, rows, seed, box: freeBox(canvas, first, wide) });
 //   m.setPath(values, labelHtml)   // heights along the path, e.g. the fund's daily values
 //   m.setScroll(p)                 // 0..1 hero scroll progress
 // ============================================================
@@ -16,6 +16,24 @@ import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+
+// The free part of a header, so the lines never run behind the words: beside the copy when that
+// fits a bigger maze, else the band above it. first: the copy's first element; wide: the inline
+// elements that carry its width; top / bottom: px of the header to keep clear (nav, overlapping panel).
+// Offsets, not client rects: the copy and the canvas move on scroll, the layout does not.
+export function freeBox(canvas, first, wide = [first], { top = 76, bottom = 24 } = {}) {
+  const sec = canvas.closest("section"), host = canvas.parentElement;
+  const at = (el) => { let x = 0, y = 0; for (let e = el; e && e !== sec; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+  return (W, H, labelled) => {
+    const m = Math.max(12, W * 0.02), gap = W < 720 ? 16 : 24, t0 = top + (labelled ? 34 : 0);   // the label rides above the path's head
+    const right = Math.max(...[...wide].map(el => at(el)[0] + el.offsetWidth));
+    const side = [right + gap, t0, W - m, H - bottom], above = [m, t0, W - m, at(first)[1] - gap];
+    const room = ([a, b, c, d]) => Math.min(c - a, (d - b) / 0.6);
+    const where = room(above) >= room(side) ? "top" : "side";
+    if (host.dataset.at !== where) host.dataset.at = where;   // the page fades the paper to match
+    return where === "top" ? above : side;
+  };
+}
 
 const INK = 0x0b0b0c, PAPER = 0xdeddd6;   // the page's warm grey, so far lines fade into it
 
@@ -57,7 +75,7 @@ function solve(cols, rows, maze, from, to) {
 }
 
 export async function startMaze(canvas, { labelsEl = null, cols = 16, rows = 11, seed = 20260704, wall = 0.9, spin = 0.05,
-  pitch = 0.62, fit = 1, shift = 1, path: wantPath = true } = {}) {
+  pitch = 0.62, box = null, path: wantPath = true } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const scene = new THREE.Scene();
@@ -160,7 +178,10 @@ export async function startMaze(canvas, { labelsEl = null, cols = 16, rows = 11,
   let yaw = -0.5, mx = 0, my = 0, scroll = 0, visible = true, running = false, still = document.body.classList.contains("still");
   addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
   const clock = new THREE.Clock(), v = new THREE.Vector3(), born = performance.now();
-  let t0 = 0;
+  let t0 = 0, r = 40;
+  // all the maze can reach as it turns: a circle at the floor and one over the path's highest point
+  const span = Math.max(cols, rows * 1.3), RIM = [];
+  for (let k = 0; k < 16; k++) for (const h of [0, wall * 1.7]) RIM.push([Math.cos(k * Math.PI / 8) * Math.hypot(ox, oz), h, Math.sin(k * Math.PI / 8) * Math.hypot(ox, oz)]);
 
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -192,18 +213,21 @@ export async function startMaze(canvas, { labelsEl = null, cols = 16, rows = 11,
       head.visible = drawn > 0;
       head.scale.setScalar(0.42 * (drawn >= total && !calm ? 1 + Math.sin(t0 * 3) * 0.12 : 1));
     }
-    // framing: the whole maze fits, wider screens sit it to the right
-    const aspect = cam.aspect, wide = aspect > 1.1;
-    const span = Math.max(cols, rows * (wide ? 1.15 : 1.4));
-    const r = (span / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * Math.min(1, aspect * (wide ? 0.44 : 0.95)))) * 1.18 / fit;
-    const p = pitch - scroll * 0.3 + my * 0.08, y = yaw + mx * 0.25;
-    cam.position.set(Math.sin(y) * Math.cos(p) * r, Math.sin(p) * r * (1 - scroll * 0.35), Math.cos(y) * Math.cos(p) * r);
-    cam.lookAt(0, wall * 0.4, 0);
-    scene.fog.near = r - span * 0.2; scene.fog.far = r + span * 1.3;   // the far side of the maze fades into the paper
-    // wide: the maze sits right of the copy; tall: it sits above it
+    // framing: the circle the turning maze sweeps is fitted into the free box, clear of the copy
     const W0 = canvas.clientWidth, H0 = canvas.clientHeight;
-    if (wide) cam.setViewOffset(W0, H0, -W0 * 0.24 * shift, 0, W0, H0);
-    else cam.setViewOffset(W0, H0, 0, H0 * 0.17 * shift, W0, H0);
+    const p = pitch - scroll * 0.3 + my * 0.08, y = yaw + mx * 0.25;
+    const [bl, bt, br, bb] = box ? box(W0, H0, !!label) : [W0 * 0.04, H0 * 0.04, W0 * 0.96, H0 * 0.96];
+    cam.clearViewOffset();
+    let x0, x1, y0, y1;
+    for (let k = 0; k < 4; k++) {
+      cam.position.set(Math.sin(y) * Math.cos(p) * r, Math.sin(p) * r * (1 - scroll * 0.35), Math.cos(y) * Math.cos(p) * r);
+      cam.lookAt(0, wall * 0.4, 0); cam.updateMatrixWorld();
+      x0 = y0 = 1; x1 = y1 = -1;
+      for (const q of RIM) { v.set(q[0], q[1], q[2]).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+      if (k < 3) r *= Math.max((x1 - x0) / 2 * W0 / Math.max(40, br - bl), (y1 - y0) / 2 * H0 / Math.max(40, bb - bt));
+    }
+    scene.fog.near = r - span * 0.2; scene.fog.far = r + span * 1.3;   // the far side of the maze fades into the paper
+    cam.setViewOffset(W0, H0, (x0 + x1 + 2) / 4 * W0 - (bl + br) / 2, (2 - y0 - y1) / 4 * H0 - (bt + bb) / 2, W0, H0);
     // the label rides with the head once the path is through
     if (label && head) {
       v.copy(head.position); world.localToWorld(v); v.project(cam);

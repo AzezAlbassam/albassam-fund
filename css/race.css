@@ -173,6 +173,7 @@
   .hw-list{grid-template-columns:1fr}
   .hw-list li{min-height:0;flex-direction:row;align-items:center;gap:22px}
   .hw-list li::before{font-size:84px}
+  .rh{padding-top:calc(var(--nav-h) + clamp(300px,50vw,380px))}   /* tablets too: the maze takes the top, the copy sits below it */
   .rh-copy{max-width:min(600px,70vw)}
   .pd-grid{grid-template-columns:1fr}
 }
