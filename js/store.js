@@ -19,8 +19,8 @@
 //   createdAt server timestamp      (ordering)
 // ============================================================
 
-import { DEMO, firebaseConfig } from "./config.js?v=47";
-import { blendedPct, derive, exitPx, lastAdd, loadSplits, sizePts, splitAdjust, today } from "./roi.js?v=47";
+import { DEMO, firebaseConfig } from "./config.js?v=48";
+import { blendedPct, derive, exitPx, lastAdd, loadSplits, sizePts, splitAdjust, today } from "./roi.js?v=48";
 
 const SYNCING = "Still syncing with the fund record. Try again in a moment.";
 

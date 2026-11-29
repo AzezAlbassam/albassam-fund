@@ -7,15 +7,15 @@
 // Firestore rules enforce owner-only writes server-side too.
 // ============================================================
 
-import { DEMO, firebaseConfig, OWNER_EMAIL } from "./config.js?v=47";
-import { store, purified } from "./store.js?v=47";
-import { addPick, addWt, cashProblem, kNow, newPick, potUsd, unreadable } from "./cashpick.js?v=47";
-import { healRecord } from "./owner.js?v=47";
-import { live, state } from "./live.js?v=47";
-import { quotes, fetchProfile, checkTicker } from "./prices.js?v=47";
-import { watchNews } from "./news.js?v=47";
-import { derive, blendedPct, simulate, computeStats, fmtPct, today, exitPx, cashPct, lastAdd, parseNum, share } from "./roi.js?v=47";
-import { initShell, observeReveals, roll, countTo, esc, logoHtml, pctClass, usd0, usd2, pct1, shortUsd, day, dayYear, daysBetween, sessionWord } from "./shell.js?v=47";
+import { DEMO, firebaseConfig, OWNER_EMAIL } from "./config.js?v=48";
+import { store, purified } from "./store.js?v=48";
+import { addPick, addWt, cashProblem, kNow, newPick, potUsd, unreadable } from "./cashpick.js?v=48";
+import { healRecord } from "./owner.js?v=48";
+import { live, state } from "./live.js?v=48";
+import { quotes, fetchProfile, checkTicker } from "./prices.js?v=48";
+import { watchNews } from "./news.js?v=48";
+import { derive, blendedPct, simulate, computeStats, fmtPct, today, exitPx, cashPct, lastAdd, parseNum, share, contribPts } from "./roi.js?v=48";
+import { initShell, observeReveals, roll, countTo, esc, logoHtml, pctClass, usd0, usd2, pct1, shortUsd, day, dayYear, daysBetween, sessionWord } from "./shell.js?v=48";
 
 const $ = (s, r = document) => r.querySelector(s);
 const WAIT = "…";
@@ -96,7 +96,7 @@ function cardHtml(t) {
       <div><dt>Live price</dt><dd data-f="px">${WAIT}</dd></div>
       <div><dt>Avg cost</dt><dd>${money(d.avgCost)}</dd></div>
       ${t.wt > 0 ? `<div><dt>Pot share</dt><dd>${+share(t, state.trades).toFixed(2)}%</dd></div>
-      <div><dt>On the pot</dt><dd data-f="onpot">${WAIT}</dd></div>` : ""}
+      <div><dt>On the fund</dt><dd data-f="onpot">${WAIT}</dd></div>` : ""}
       ${t.pur > 0 ? `<div><dt>Purification</dt><dd>${esc(t.pur)}% at close</dd></div>` : ""}
       ${canWrite ? `<div><dt>Shares held</dt><dd>${sh(d.heldSh)}${d.soldSh ? ` <small>sold ${sh(d.soldSh)}</small>` : ""}</dd></div>` : ""}
     </dl>
@@ -131,7 +131,7 @@ function rowHtml(t, i) {
         <p><span>Bought ${money(d.avgCost)} → Sold ${money(sellPx)}</span></p>
         ${t.pur > 0 && t.grossPct > 0 ? `<p><span class="muted">${pct1(t.grossPct)} before ${esc(t.pur)}% purification</span></p>` : ""}
         <p>${t.wt > 0 && p != null
-          ? `<span>${esc(t.wt)}% of pot</span><span data-onpot="${t.wt * p}"></span>`
+          ? `<span>${esc(t.wt)}% of pot</span><span data-onpot="${contribPts(t, state.trades) ?? 0}"></span>`
           : `<span class="muted">No pot size yet</span>`}</p>
       </div>
       ${writable() ? `<div class="crow-acts" role="group" aria-label="Actions for ${tk}">
@@ -147,8 +147,7 @@ function rowHtml(t, i) {
 }
 
 /* ----------------------- render: live numbers only ----------------------- */
-function setOnPot(el, wtTimesPct, suffix = "") {
-  const v = wtTimesPct == null ? null : wtTimesPct / 100;   // % the call adds to the pot
+function setOnPot(el, v, suffix = "") {   // v: what the call adds to the fund (roi.js contribPts)
   el.textContent = v == null ? WAIT : pct1(v) + suffix;
   el.className = pctClass(v);
 }
@@ -169,10 +168,10 @@ function updateLive() {
     bar.className = p < 0 ? "neg" : "";
     bar.style.transform = `scaleX(${p == null ? 0 : Math.min(Math.abs(p), 100) / 100})`;
     const op = f("onpot");
-    if (op) setOnPot(op, p == null ? null : share(t, state.trades) * p);
+    if (op) setOnPot(op, p == null ? null : contribPts(t, state.trades, quotes));
   }
   for (const el of document.querySelectorAll("#closedList [data-onpot]"))
-    setOnPot(el, +el.dataset.onpot, " on the pot");
+    setOnPot(el, +el.dataset.onpot, " on the fund");
 
   if (!state.ready) return;
   const sim = simulate(state.trades, quotes, state.pot);
@@ -397,7 +396,7 @@ document.addEventListener("click", async (e) => {
   if (!t) return;
   const act = btn.dataset.act;
   try {
-    if (act === "share") return void (await import("./card.js?v=47")).shareCall(t);
+    if (act === "share") return void (await import("./card.js?v=48")).shareCall(t);
     if (act === "del" || act === "reopen" || act === "undo") {
       // two-step: the first click arms the button, a second one at least
       // half a second later confirms (a double-click can never do both)

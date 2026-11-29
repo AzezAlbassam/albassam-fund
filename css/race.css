@@ -34,7 +34,7 @@
 .lane::after{bottom:11px;border-top:3px solid var(--ink);clip-path:inset(-2px calc((1 - var(--w,0)) * 100%) -2px 0);transition:clip-path 1.9s var(--ease-out) .3s}
 .lane.gold::after{border-top:2px dashed var(--gold);transition-delay:.45s}
 .lane.spx::after{border-top:2px dotted var(--spx);transition-delay:.6s}
-.lane.tasi::after{border-top:2px dashed #2E2E33;transition-delay:.75s}
+.lane.tasi::after{border-top:2px dashed var(--tasi);transition-delay:.75s}
 .rh-strip dt{font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary);white-space:nowrap}
 .rh-strip dd{margin:8px 0 0;font-size:clamp(24px,2.5vw,36px);line-height:1.05;white-space:nowrap;color:var(--text-secondary)}
 .rh-strip .fund dd{color:var(--ink)}
@@ -109,6 +109,9 @@
 .hm tbody th::before{content:"";display:inline-block;width:16px;height:0;margin-right:10px;vertical-align:middle;border-top:3px solid var(--ink)}
 .hm .gold th::before{border-top:2px dashed var(--gold)}
 .hm .spx th::before{border-top:2px dotted var(--spx)}
+.hm .tasi th::before{border-top:2px dashed var(--tasi)}
+.hm tbody th,.hm thead td{position:sticky;left:0;z-index:1;background:var(--panel-solid)}   /* the row names stay put whenever the grid scrolls */
+.nb-table thead th.gold{color:var(--gold)} .nb-table thead th.tasi{color:var(--tasi)}
 .hm tbody td{min-width:96px;padding:clamp(18px,2.4vw,28px) 16px;border-radius:var(--r);
   background:rgba(11,11,12,var(--a));border:1px solid var(--line);
   font:600 clamp(17px,2vw,26px)/1 var(--display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;
@@ -185,8 +188,7 @@
   .nb-table td{font-size:14px}
   .hm{border-spacing:5px;min-width:calc(84px + var(--m,4) * 66px)}
   .hm col.lab{width:78px}
-  .hm tbody th{position:sticky;left:0;z-index:1;background:var(--panel-solid);padding-right:6px;font-size:11px;letter-spacing:.08em}
-  .hm thead td{position:sticky;left:0;z-index:1;background:var(--panel-solid)}
+  .hm tbody th{padding-right:6px;font-size:11px;letter-spacing:.08em}
   .nb-table tbody th,.nb-table thead td{position:sticky;left:0;z-index:1;background-image:linear-gradient(var(--panel-solid),var(--panel-solid))}
   .hm tbody th::before{display:none}
   .hm thead th{padding:4px 8px 2px}

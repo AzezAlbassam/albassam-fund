@@ -5,11 +5,11 @@
 // so expanded rows, sparklines and reveals survive every change.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, countTo, roll, usd0, usd2, pct1, onPot, day, daysBetween, esc, logoHtml } from "./shell.js?v=47";
-import { live, state } from "./live.js?v=47";
-import { derive, blendedPct, today, exitPx, lastAdd, cashPct, share, bankedPct, sizePts, contribPts } from "./roi.js?v=47";
-import { potUsd } from "./cashpick.js?v=47";
-import { history } from "./history.js?v=47";
+import { initShell, observeReveals, onReveal, countTo, roll, usd0, usd2, pct1, onPot, day, daysBetween, esc, logoHtml } from "./shell.js?v=48";
+import { live, state } from "./live.js?v=48";
+import { derive, blendedPct, today, exitPx, lastAdd, cashPct, share, bankedPct, sizePts, contribPts } from "./roi.js?v=48";
+import { potUsd } from "./cashpick.js?v=48";
+import { history } from "./history.js?v=48";
 
 initShell();
 
@@ -21,7 +21,7 @@ document.querySelectorAll(".lhead h1 .w").forEach(w => {
   w.innerHTML = [...w.textContent].map(ch => `<span class="ch" style="--i:${ci++}">${esc(ch)}</span>`).join("");
 });
 // the header: a calm line maze, no path through it
-import("./maze.js?v=47")
+import("./maze.js?v=48")
   .then(m => m.startMaze($("#lmaze"), { cols: 12, rows: 9, seed: 20260815, spin: 0.035, fit: 1, path: false }))
   .catch(err => console.warn("3D maze unavailable:", err));
 
@@ -69,7 +69,8 @@ function pxHtml(t) {
   const half = (lbl, v, join = "") => `<span><span class="lbl">${lbl}</span> ${money(v)}${join}</span>`;
   if (isOpen(t)) {
     const c = state.quotes[t.ticker]?.c;
-    return c == null ? half("Bought", d.avgCost) : half("Bought", d.avgCost, ` <span class="sep">·</span>`) + " " + half("Now", c);
+    const sold = exitPx(t), sep = ` <span class="sep">·</span>`;   // a part sale is in the % too: show it
+    return half("Bought", d.avgCost, sold != null || c != null ? sep : "") + (sold != null ? " " + half("Sold part", sold, c != null ? sep : "") : "") + (c == null ? "" : " " + half("Now", c));
   }
   const sell = exitPx(t);
   return sell == null ? half("Bought", d.avgCost) : half("Bought", d.avgCost, ` <span class="arr">→</span>`) + " " + half("Sold", sell);
@@ -147,7 +148,7 @@ function sparkSvg(t, h) {
     .map(n => +n.toFixed(1)));
   const d = xy.map(([x, y], i) => (i ? "L" : "M") + x + " " + y).join("");
   const [x0, y0] = xy[0], [x1, y1] = xy[xy.length - 1];
-  const cls = isOpen(t) ? "open" : (pctOf(t) ?? 0) < 0 ? "loss" : "";
+  const p = pctOf(t) ?? 0, cls = isOpen(t) ? "open" + (p >= 0.05 ? " gain" : p <= -0.05 ? " loss" : "") : p < 0 ? "loss" : "";
   // a bare line drawing: baseline at the entry price, then the line
   return `<svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" focusable="false">` +
     `<path class="base" d="M${x0} ${y0}H${x1}"/><path class="ln" pathLength="1" d="${d}"/>` +
@@ -182,7 +183,7 @@ function paintSummary() {
     tally.querySelector(".t-cash .t-foot").textContent = `Of the ${usd0(potUsd())} pot, not in any call`;   // percent first, dollars small
     $("#cashBar").setAttribute("aria-label", sized.map(t => `${t.ticker} ${+sz(t).toFixed(1)}%`).concat(`cash ${+cash.toFixed(1)}%`).join(", "));
     const part = (cls, flex) => `<i class="${cls}" style="flex:${flex}"></i>`;
-    $("#cashBar").innerHTML = sized.map(t => part("", sz(t))).join("") + (cash > 0 ? part("free", cash) : "");
+    $("#cashBar").innerHTML = sized.map(t => part("", sz(t))).join("") + (cash >= 0.05 ? part("free", cash) : "");
     $("#cashKey").innerHTML = sized.map(t => `<span><i></i>${esc(t.ticker)} <b>${+sz(t).toFixed(1)}%</b></span>`).join("") +
       `<span><i class="free"></i>Cash <b>${+cash.toFixed(1)}%</b></span>`;
     $("#rateBar").style.setProperty("--w", n ? won.length / n : 0);
@@ -264,7 +265,7 @@ list.addEventListener("click", (e) => {
   const s = e.target.closest("[data-share]");
   if (s) {   // the manager's picture of this call for WhatsApp
     const t = byId.get(s.dataset.share);
-    if (t) import("./card.js?v=47").then(m => m.shareCall(t)).catch(err => console.error("share card failed:", err));
+    if (t) import("./card.js?v=48").then(m => m.shareCall(t)).catch(err => console.error("share card failed:", err));
     return;
   }
   const b = e.target.closest(".call-head");

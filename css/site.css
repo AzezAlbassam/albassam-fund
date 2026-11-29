@@ -19,7 +19,7 @@
   --coral:#0B0B0C; --orange:#0B0B0C; --amber:#0B0B0C; --magenta:#0B0B0C;
   --grad:linear-gradient(#0B0B0C,#0B0B0C);
   --grad-soft:rgba(11,11,12,.04);
-  --fund:#0B0B0C; --gold:#55555D; --spx:#8A8A93; --pearl:#8A8A93;
+  --fund:#0B0B0C; --gold:#B07C0A; --spx:#8A8A93; --tasi:#1D5FD0; --pearl:#8A8A93;   /* benchmarks: gold golden, TASI blue */
   --pos:#0B0B0C; --jade:#0B0B0C; --loss:#D92D20; --gain:#0E7C47;   /* green: open calls that are up */
   --jade-muted:rgba(11,11,12,.05); --gold-muted:rgba(11,11,12,.05); --gold-hot:#0B0B0C;
   --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.65,0,.35,1); --spring:cubic-bezier(.22,1,.36,1);
@@ -58,7 +58,7 @@ h3{font-size:clamp(18px,2vw,22px);letter-spacing:-.02em}
 .grad-text{color:var(--ink);background:none;-webkit-background-clip:border-box;background-clip:border-box}
 .num{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.fund{color:var(--fund)} .gold{color:var(--gold)} .pearl,.spx{color:var(--spx)} .jade{color:var(--fund)}
+.fund{color:var(--fund)} .gold{color:var(--gold)} .pearl,.spx{color:var(--spx)} .tasi{color:var(--tasi)} .jade{color:var(--fund)}
 .pos{color:var(--pos)} .loss,.neg{color:var(--loss)} .gain{color:var(--gain)}
 .muted{color:var(--text-muted)}
 
@@ -212,7 +212,8 @@ body>.demo-chip{position:absolute;z-index:49;top:calc(var(--nav-h) + env(safe-ar
 .race.drawn .lead{opacity:1}
 .race .line.gold{stroke-dasharray:6 5}
 .race .line.spx{stroke-dasharray:1.5 5}
-.race .line.tasi{stroke:#2E2E33;stroke-width:1.8;stroke-dasharray:10 4 2 4}
+.race .end.gold,.race .end.spx,.race .end.tasi{fill:currentColor} .race .dot.gold,.race .dot.spx,.race .dot.tasi{stroke:currentColor}
+.race .line.tasi{stroke:var(--tasi);stroke-width:1.8;stroke-dasharray:10 4 2 4}
 /* lines draw in left to right (a reveal, so dashed lines stay dashed) */
 .race .line{clip-path:inset(-20px 100% -20px -20px)}
 .race.drawn .line{clip-path:inset(-20px -20px -20px -20px);transition:clip-path 2.2s var(--ease-io)}
@@ -241,7 +242,7 @@ body>.demo-chip{position:absolute;z-index:49;top:calc(var(--nav-h) + env(safe-ar
 .race-legend i{width:20px;height:0;border-top:3px solid var(--ink);display:inline-block;transform:translateY(-4px);background:none!important}
 .race-legend .gold i,.race-legend i.gold{border-top:2px dashed var(--gold)}
 .race-legend .spx i,.race-legend i.spx{border-top:2px dotted var(--spx)}
-.race-legend .tasi i,.race-legend i.tasi{border:0;height:2px;background:repeating-linear-gradient(90deg,#2E2E33 0 8px,transparent 8px 11px,#2E2E33 11px 13px,transparent 13px 16px)!important}
+.race-legend .tasi i,.race-legend i.tasi{border:0;height:2px;background:repeating-linear-gradient(90deg,var(--tasi) 0 8px,transparent 8px 11px,var(--tasi) 11px 13px,transparent 13px 16px)!important}
 .race-legend b{font:500 14px var(--mono);font-variant-numeric:tabular-nums;color:var(--text-primary)}
 .race-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-muted);font:400 14px var(--body)}
 .race-empty[hidden]{display:none}

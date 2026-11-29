@@ -13,10 +13,10 @@
 // the first call.
 // ============================================================
 
-import { history, stepper } from "./history.js?v=47";
-import { watchTickers } from "./prices.js?v=47";
-import { DEMO } from "./config.js?v=47";
-import { afterClose, sizePts } from "./roi.js?v=47";
+import { history, stepper } from "./history.js?v=48";
+import { watchTickers } from "./prices.js?v=48";
+import { DEMO } from "./config.js?v=48";
+import { afterClose, sizePts } from "./roi.js?v=48";
 
 export const GOLD = "GLD", SPX = "^GSPC", TASI = "^TASI.SR";   // TASI: the Saudi market, in SAR (a % is a %)
 const SPX_LIVE = ".SPX";   // CNBC's name for the S&P 500 (TASI has no live source)
@@ -118,14 +118,15 @@ export function seriesStats(days, v) {
 
 // Month-by-month % change: [{ m: "2026-07", fund, gold, spx }]
 export function monthly(race) {
-  const out = [];
-  let prev = 0;
+  const out = [], own = race.tasiOwn?.v.length ? race.tasiOwn : null;
+  const tasiTo = (d) => own.v[Math.max(0, own.days.findLastIndex(x => x <= d))];
+  let prev = 0, t0 = own?.v[0];
   race.days.forEach((d, i) => {
     const m = d.slice(0, 7), nextM = race.days[i + 1]?.slice(0, 7);
     if (i === 0 || nextM === m) return;
-    const ch = k => (race[k][i] / race[k][prev] - 1) * 100;
-    out.push({ m, fund: ch("fund"), gold: ch("gold"), spx: ch("spx"), tasi: ch("tasi") });
-    prev = i;
+    const ch = k => (race[k][i] / race[k][prev] - 1) * 100, t1 = own ? tasiTo(nextM ? `${m}-31` : d) : null;   // TASI to its own month end (Sun-Thu), like yearly()
+    out.push({ m, fund: ch("fund"), gold: ch("gold"), spx: ch("spx"), tasi: own ? (t1 / t0 - 1) * 100 : ch("tasi") });
+    prev = i; t0 = t1;
   });
   return out;
 }

@@ -147,7 +147,7 @@
 
 /* sparkline: the stock during the hold, a bare ink line over a dotted entry level */
 .spark{width:140px;height:44px;overflow:visible;--c:var(--ink);color:var(--c)}
-.spark.loss{--c:var(--loss)}
+.spark.loss{--c:var(--loss)} .spark.gain{--c:var(--gain)}
 .spark .base{fill:none;stroke:rgba(11,11,12,.35);stroke-width:1;stroke-dasharray:1.5 3;opacity:0;animation:fade .7s var(--ease-out) forwards;animation-delay:calc(var(--d,0) * 80ms + .2s)}
 .spark .ln{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;
   stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.7s var(--ease-io) forwards;animation-delay:calc(var(--d,0) * 80ms + .35s)}

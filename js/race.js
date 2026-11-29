@@ -4,11 +4,11 @@
 // Everything re-renders from live(): trades, pot and quotes.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=47";
-import { live, state } from "./live.js?v=47";
-import { statPct, share, contribPts } from "./roi.js?v=47";
-import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=47";
-import { raceChart, bindRaceControls } from "./chart.js?v=47";
+import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=48";
+import { live, state } from "./live.js?v=48";
+import { statPct, share, contribPts } from "./roi.js?v=48";
+import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=48";
+import { raceChart, bindRaceControls } from "./chart.js?v=48";
 
 const $ = (id) => document.getElementById(id);
 const FAIL = "Analytics could not load right now. Try again in a minute.";
@@ -28,12 +28,12 @@ let race = null, status = "loading", key = "", seq = 0;
 /* ---------- header: the line maze, our fund's path climbing out of it ---------- */
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=47")
+import("./maze.js?v=48")
   .then(m => m.startMaze($("rhMaze"), { labelsEl: $("rhLabels"), cols: phone ? 8 : 12, rows: phone ? 7 : 9, seed: 20260712, spin: 0.035, fit: phone ? 0.92 : 1 }))
   .then(mz => { maze = mz; feedMaze(); })
   .catch(err => console.warn("3D maze unavailable:", err));
 function feedMaze() {
-  if (maze && status === "ok") maze.setPath(race.fund, `<b>${pct1(raceSummary(race).fund)}</b>our fund`);
+  if (maze && status === "ok") maze.setPath(race.fund, `<b>${pct1(raceSummary(race).fund)}</b> our fund`);
 }
 
 async function onLive(what) {
@@ -64,7 +64,7 @@ let towers = null;
 function podium() {
   if (!towers || status !== "ok") return;
   const s = raceSummary(race), n = race.days.length - 1;
-  const rows = [["fund", "Our fund", race.fund[n], 0x0b0b0c], ["gold", "Gold", race.gold[n], 0x55555d], ["spx", "S&amp;P 500", race.spx[n], 0x8a8a93], ["tasi", "TASI", race.tasi[n], 0x2e2e33]];
+  const rows = [["fund", "Our fund", race.fund[n], 0x0b0b0c], ["gold", "Gold", race.gold[n], 0xb07c0a], ["spx", "S&amp;P 500", race.spx[n], 0x8a8a93], ["tasi", "TASI", race.tasi[n], 0x1d5fd0]];
   const max = Math.max(...rows.map(r => r[2]));
   towers.set(rows.map(([k, name, v, color], i) => ({ id: k, x: (i - 1.5) * 1.6, z: 0, h: 0.4 + v / max * 4, color, w: 1.05,
     label: `${name} <b>${pct1((v / race.pot - 1) * 100)}</b>`, labelClass: k })));
@@ -74,7 +74,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=47");
+    const { startTowers } = await import("./bars3d.js?v=48");
     towers = await startTowers($("pdCanvas"), $("pdLabels"), { yaw0: -0.45, pitch: 0.35, spin: 0.06 });
     podium();
   } catch (err) { console.warn("3D podium unavailable:", err); $("pdStage").classList.add("fallback"); }

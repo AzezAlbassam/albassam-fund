@@ -10,7 +10,7 @@
 //   c.view({ bench: "gold"|"spx"|"both", range: "1M"|"3M"|"ALL", unit: "pct"|"usd" });
 // ============================================================
 
-import { onReveal, observeReveals, reducedMotion, day, shortUsd } from "./shell.js?v=47";
+import { onReveal, observeReveals, reducedMotion, day, shortUsd } from "./shell.js?v=48";
 
 const NS = "http://www.w3.org/2000/svg";
 const RANGES = { "1M": 22, "3M": 64 };
@@ -25,7 +25,7 @@ export function viewValues(race, { range = "ALL", unit = "pct" } = {}) {
 }
 export const BENCH = ["gold", "spx", "tasi"];   // "both" in a view means all of them
 const NAMES = { fund: "Our fund", gold: "Gold", spx: "S&P 500", tasi: "TASI" };
-const HEX = { fund: "#0B0B0C", gold: "#55555D", spx: "#8A8A93", tasi: "#2E2E33" };
+const HEX = { fund: "#0B0B0C", gold: "#B07C0A", spx: "#8A8A93", tasi: "#1D5FD0" };   // site.css tokens; CSS overrides the dots' fill/stroke
 const CLS = { fund: "fund", gold: "gold", spx: "spx", tasi: "tasi" };
 
 export function raceChart(el) {
@@ -40,7 +40,7 @@ export function raceChart(el) {
   let race = null, cut = null, lastX = null;
   // a message in place of the lines, for screen readers too
   const say = (msg) => { empty.textContent = msg; empty.hidden = false; svg.setAttribute("aria-label", msg); };
-  const opts = { bench: "gold", range: "ALL", unit: "pct" };
+  const opts = { bench: "both", range: "ALL", unit: "pct" };
 
   // the lines draw themselves the first time the chart scrolls into view
   let target = el.parentElement?.closest("[data-reveal],[data-stagger]");
@@ -122,7 +122,7 @@ export function raceChart(el) {
       ${keys.slice().reverse().map(k => `<path class="line ${k}"${k === "fund" ? ' pathLength="1"' : ""} d="${path(cut[k])}"/>`).join("")}
       ${keys.map(k => `<circle class="end ${k}" cx="${X(n - 1).toFixed(1)}" cy="${Y(cut[k][n - 1]).toFixed(1)}" r="3.5" fill="${HEX[k]}"/>`).join("")}
       <line class="cross" y1="${pad.t}" y2="${H - pad.b}"/>
-      ${keys.map(k => `<circle class="dot" data-k="${k}" r="4.5" fill="#FFFFFF" stroke-width="2" stroke="${HEX[k]}"/>`).join("")}`;
+      ${keys.map(k => `<circle class="dot ${k}" data-k="${k}" r="4.5" fill="#FFFFFF" stroke-width="2" stroke="${HEX[k]}"/>`).join("")}`;
 
     // the readout: our fund itself, by its end point: its % over the range shown, or all the money it holds now
     leadEl.className = "race-lead" + (up ? "" : " behind");

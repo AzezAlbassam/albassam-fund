@@ -6,10 +6,10 @@
 // With no ?m it shows the last finished month.
 // ============================================================
 
-import { initShell, observeReveals, countTo, pct1, pts1, onPot, day, esc, logoHtml } from "./shell.js?v=47";
-import { live, state } from "./live.js?v=47";
-import { today, wtOn, contribPts } from "./roi.js?v=47";
-import { loadRace, monthly } from "./series.js?v=47";
+import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=48";
+import { live, state } from "./live.js?v=48";
+import { today, wtOn, contribPts } from "./roi.js?v=48";
+import { loadRace, monthly } from "./series.js?v=48";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -85,10 +85,9 @@ function paint(M) {
   const bars = $("rcBars");
   bars.style.setProperty("--z", ((-lo / span) * 100).toFixed(2) + "%");
   bars.innerHTML = SERIES.map(([k, name], n) => {
-    const v = cur[k], lead = cur.fund - v;
+    const v = cur[k];
     return `<li class="${k}${v < 0 ? " neg" : ""}" style="--i:${n}"><span class="nm">${esc(name)}</span>
-      <span class="trk" aria-hidden="true"><i style="--w:${((Math.abs(v) / span) * 100).toFixed(2)}%"></i></span><b class="v">${pct1(v)}</b>
-      ${k === "fund" ? "" : `<small>we are ${lead >= 0 ? "ahead" : "behind"} by ${pts1(Math.abs(lead)).slice(1)}</small>`}</li>`;
+      <span class="trk" aria-hidden="true"><i style="--w:${((Math.abs(v) / span) * 100).toFixed(2)}%"></i></span><b class="v">${pct1(v)}</b></li>`;
   }).join("");
 
   // best, weakest, count
@@ -109,7 +108,7 @@ function paint(M) {
     `<span class="r"><b class="${t.finalPct < 0 ? "neg" : ""}">${pct1(t.finalPct)}</b><small>${day(t.opened)} → ${day(t.closed || t.opened)}</small></span>`)).join("")
     : note(running ? "No call has closed yet this month." : "No call closed this month.", "li");
   $("rcOpened").innerHTML = opened.length ? opened.map(t => row(t,
-    `<span class="r"><b>${t.wt > 0 ? +wtOn(t, t.opened).toFixed(1) + "% of pot" : "Unsized"}</b><small>${day(t.opened)} · ${t.status === "closed" ? "closed since" : "still open"}</small></span>`)).join("")
+    `<span class="r"><b>${t.wt > 0 ? "Opened with " + +wtOn(t, t.opened).toFixed(1) + "% of pot" : "Unsized"}</b><small>${day(t.opened)} · ${t.status === "closed" ? "closed since" : "still open"}</small></span>`)).join("")
     : note("No new call this month.", "li");
   observeReveals(document);
 }

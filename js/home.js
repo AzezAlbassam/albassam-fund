@@ -5,13 +5,13 @@
 // book and the wire.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, pts1, shortUsd,
-         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=47";
-import { live, state } from "./live.js?v=47";
-import { loadRace, raceSummary, cagr } from "./series.js?v=47";
-import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=47";
-import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=47";
-import { watchNews } from "./news.js?v=47";
+import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, shortUsd,
+         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=48";
+import { live, state } from "./live.js?v=48";
+import { loadRace, raceSummary, cagr } from "./series.js?v=48";
+import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=48";
+import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=48";
+import { watchNews } from "./news.js?v=48";
 
 const $ = (s, r = document) => r.querySelector(s);
 initShell();
@@ -20,7 +20,7 @@ initShell();
 const media = $("#heroMedia");
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=47")
+import("./maze.js?v=48")
   .then(m => m.startMaze($("#maze"), { labelsEl: $("#mzLabels"), cols: phone ? 9 : 16, rows: phone ? 11 : 11, fit: phone ? 1.12 : 1 }))
   .then(mz => { maze = mz; feedMaze(); onHeroScroll(); })
   .catch(err => { console.warn("3D maze unavailable:", err); media.classList.add("fallback"); });
@@ -81,10 +81,10 @@ function renderScore() {
   roll($("#ldBank"), pct1(sim.realizedPct));
   $("#sbRet").textContent = usd0(sim.value);   // the money, only as an example
   if (s) {
-    for (const [k, id, name] of [["leadGold", "ldGold", "gold"], ["leadSpx", "ldSpx", "the S&P 500"], ["leadTasi", "ldTasi", "TASI"]]) {
-      const v = s[k], el = $("#" + id);
-      $("#" + id + "K").textContent = (v >= 0 ? "Ahead of " : "Behind ") + name;
-      el.textContent = pts1(v); el.className = "num " + pctClass(v);
+    // each one's own return in %: different things are not compared in points
+    for (const [v, id] of [[sim.totalPct, "ldFund"], [s.gold, "ldGold"], [s.spx, "ldSpx"], [s.tasi, "ldTasi"]]) {
+      const el = $("#" + id);
+      el.textContent = pct1(v); el.className = "num " + pctClass(v);
     }
     const line = $("[data-liveline]");
     line.querySelector('[data-l="gold"]').textContent = pct1(s.gold);
@@ -110,6 +110,7 @@ function legend() {
   box.innerHTML = item("fund", "Our fund", s.fund) +
     [["gold", "Gold"], ["spx", "S&amp;P 500"], ["tasi", "TASI"]].filter(([k]) => b === "both" || b === k).map(([k, name]) => item(k, name, s[k])).join("") +
     `<span class="muted">as of ${day(s.asOf)}</span>`;
+  $("#chartH").textContent = o.range === "ALL" ? "Performance since " + day(race.first) : `Last ${o.range === "1M" ? "month" : "3 months"}, since ${day(s.from)}`;
 }
 
 /* ---------- top calls (by the return each row prints, the same order as Analytics) ---------- */
@@ -120,7 +121,7 @@ function renderTop() {
   const list = $("#topList");
   list.innerHTML = rows.map(r => `<li>${logoHtml(r.t)}<div class="t-name"><b>${esc(r.t.ticker)}</b><small>${esc(r.t.name || "")}</small>
       <div class="t-bar"><i style="--w:${(Math.abs(r.p) / max).toFixed(3)}"></i></div></div>
-      <span class="t-pct ${pctClass(r.p)}">${pct1(r.p)}</span></li>`).join("") || `<li class="muted">No sized calls yet.</li>`;
+      <span class="t-pct ${r.t.status === "active" ? openClass(r.p) : pctClass(r.p)}">${pct1(r.p)}</span></li>`).join("") || `<li class="muted">No sized calls yet.</li>`;
   onReveal($(".b-top").closest("[data-stagger]"), () => requestAnimationFrame(() => list.classList.add("in")));
 }
 
@@ -194,7 +195,7 @@ function cashCard(active) {
   return `<article class="glass pos-card cash-card" data-reveal>
     <div class="top"><span class="logo ph" aria-hidden="true">$</span><div><div class="tk">Remaining cash</div><div class="nm">Not in any call</div></div>
       <div class="roi"><b>${+cash.toFixed(1)}%</b><small>of the pot</small></div></div>
-    <div class="cash-bar" aria-hidden="true">${sized.map(([, w]) => `<i style="flex:${w}"></i>`).join("")}${cash > 0 ? `<i class="free" style="flex:${cash}"></i>` : ""}</div>
+    <div class="cash-bar" aria-hidden="true">${sized.map(([, w]) => `<i style="flex:${w}"></i>`).join("")}${cash >= 0.05 ? `<i class="free" style="flex:${cash}"></i>` : ""}</div>
     <div class="cash-key">${sized.map(([t, w]) => `<span><i></i>${esc(t.ticker)} <b>${+w.toFixed(1)}%</b></span>`).join("")}<span><i class="free"></i>Cash <b>${+cash.toFixed(1)}%</b></span></div>
     <p class="s-foot cash-pot">Of the ${usd0(state.pot * potK(state.trades))} pot</p>
   </article>`;
@@ -220,7 +221,7 @@ function renderBook(liveOnly) {
       <div class="top">${logoHtml(t)}<div><div class="tk">${esc(t.ticker)}</div><div class="nm">${esc(t.name)}</div></div>
         <div class="roi"><b data-f="pct" class="${openClass(p)}">${pct1(p)}</b><small data-f="today">${q?.dp != null ? pct1(q.dp) + " " + sessionWord(q) : ""}</small></div></div>
       <dl><div><dt>Avg cost</dt><dd>$${d.avgCost.toFixed(2)}</dd></div><div><dt>Now</dt><dd data-f="px">${q ? "$" + q.c.toFixed(2) : "…"}</dd></div>
-        <div><dt>Share of today's pot</dt><dd>${t.wt > 0 ? +share(t, state.trades).toFixed(2) + "%" : "Unsized"}</dd></div><div><dt>Opened</dt><dd>${day(t.opened)}</dd></div></dl>
+        <div><dt>Of today's pot</dt><dd>${t.wt > 0 ? +share(t, state.trades).toFixed(2) + "%" : "Unsized"}</dd></div><div><dt>Opened</dt><dd>${day(t.opened)}</dd></div></dl>
     </article>`;
   }).join("") + cashCard(active) : `<div class="glass glow book-empty" data-reveal>
       <div><h3>All cash.</h3><p>Every gain is banked. The next call shows up here the minute it opens.</p></div></div>`;
@@ -234,8 +235,8 @@ function renderOrbitCard(t) {
   card.innerHTML = `<div class="oc-top">${logoHtml(t)}<div><b>${esc(t.ticker)}</b><small>${esc(t.name || "")}</small></div>
       <span class="oc-pct ${t.status === "active" ? openClass(p) : pctClass(p)}">${pct1(p)}</span></div>
     <dl><div><dt>Dates</dt><dd>${day(t.opened)} → ${t.status === "active" ? "now" : day(t.closed)}</dd></div>
-      <div><dt>${t.status === "active" ? "Share of today's pot" : "Share of pot"}</dt><dd>${w > 0 ? +w.toFixed(2) + "%" : "Unsized"}</dd></div>
-      <div><dt>On the fund</dt><dd class="${pctClass(on)}">${on != null ? onPot(on) : "…"}</dd></div></dl>`;
+      <div><dt>${t.status === "active" ? "Of today's pot" : "Share of pot"}</dt><dd>${w > 0 ? +w.toFixed(2) + "%" : "Unsized"}</dd></div>
+      <div><dt>On the fund</dt><dd class="${t.status === "active" ? openClass(on) : pctClass(on)}">${on != null ? onPot(on) : "…"}</dd></div></dl>`;
 }
 function feedOrbit() {
   if (!orbit || !state.ready) return;
@@ -248,7 +249,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startOrbit } = await import("./orbit.js?v=47");
+    const { startOrbit } = await import("./orbit.js?v=48");
     orbit = await startOrbit($("#orbit"), $("#orbitLabels"), renderOrbitCard);
     feedOrbit();
   } catch (err) {
@@ -261,7 +262,7 @@ new IntersectionObserver(async ([e], obs) => {
 // "Our result" = under a year of history, our return so far repeated once a
 // year (the literal pace, annualized, runs into the billions and is shown in
 // the note only); from a full year on, our real CAGR, the same as Analytics.
-const FC_REF = [["spx", "S&amp;P 500", 0.10, 0xa1a1aa], ["gold", "Gold", 0.08, 0x6b6b74]];
+const FC_REF = [["spx", "S&amp;P 500", 0.10, 0xa1a1aa], ["gold", "Gold", 0.08, 0xb07c0a]];
 const fc = { share: 1, years: 5, towers: null };
 function renderForecast() {
   if (!race) return;
@@ -314,7 +315,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=47");
+    const { startTowers } = await import("./bars3d.js?v=48");
     fc.towers = await startTowers($("#fcCanvas"), $("#fcLabels"));
     renderForecast();
   } catch (err) { console.warn("3D forecast unavailable:", err); $("#fcStage").classList.add("fallback"); }

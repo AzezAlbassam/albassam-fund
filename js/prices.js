@@ -11,7 +11,8 @@
 // to a letter badge if a logo doesn't exist.
 // ============================================================
 
-import { DEMO, FINNHUB_KEY, PRICE_REFRESH_MS } from "./config.js?v=47";
+import { DEMO, FINNHUB_KEY, PRICE_REFRESH_MS } from "./config.js?v=48";
+import { today } from "./roi.js?v=48";
 
 const USE_FINNHUB = !FINNHUB_KEY.startsWith("__");
 const FINNHUB = "https://finnhub.io/api/v1";
@@ -105,7 +106,8 @@ export function cnbcQuote(q) {
   if (q?.code !== 0 || !(last > 0)) return null;
   const x = q.ExtendedMktQuote, xl = num(x?.last);
   // d: the New York session this price belongs to (the race gives a newer one its own day)
-  if (xl > 0 && q.curmktstatus !== "REG_MKT")
+  // (not across New Year: a finished year stays at its last regular close on every page)
+  if (xl > 0 && q.curmktstatus !== "REG_MKT" && !(String(x.last_time ?? "").slice(0, 4) < today().slice(0, 4)))
     return { c: xl, pc: last, dp: ((xl - last) / last) * 100, ext: x.type === "PRE_MKT" ? "pre" : "post", d: String(x.last_time ?? "").slice(0, 10) };
   const pc = num(q.previous_day_closing);
   return { c: last, pc, dp: pc ? ((last - pc) / pc) * 100 : num(q.change_pct), d: String(q.last_time ?? "").slice(0, 10) };

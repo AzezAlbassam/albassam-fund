@@ -6,13 +6,13 @@
 // account, and Firestore rules still check every write.
 // ============================================================
 
-import { addPick, addWt, cashProblem, kNow, newPick, unreadable } from "./cashpick.js?v=47";
-import { firebaseConfig, OWNER_EMAIL } from "./config.js?v=47";
-import { store } from "./store.js?v=47";
-import { state } from "./live.js?v=47";
-import { checkTicker, fetchProfile } from "./prices.js?v=47";
-import { today, derive, lastAdd, cashPct, parseNum, share, withK } from "./roi.js?v=47";
-import { day, esc } from "./shell.js?v=47";
+import { addPick, addWt, cashProblem, kNow, newPick, unreadable } from "./cashpick.js?v=48";
+import { firebaseConfig, OWNER_EMAIL } from "./config.js?v=48";
+import { store } from "./store.js?v=48";
+import { state } from "./live.js?v=48";
+import { checkTicker, fetchProfile } from "./prices.js?v=48";
+import { today, derive, lastAdd, cashPct, parseNum, share, withK } from "./roi.js?v=48";
+import { day, esc } from "./shell.js?v=48";
 
 // Self-repair on the owner's signed-in visit, once the live record is in.
 // Both steps write nothing once done:

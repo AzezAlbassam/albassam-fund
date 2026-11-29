@@ -59,10 +59,12 @@
 .ring-wrap b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(22px,2.2vw,28px)}
 .b-lead{display:flex;flex-direction:column;justify-content:center}
 .b-lead .leads{list-style:none;margin:12px 0 0;padding:0}
-.b-lead li{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.b-lead li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.b-lead li.us{border-bottom-color:var(--ink)} .b-lead li.us .l-k{color:var(--ink);font-weight:600}
+.b-lead .l-k .sw{margin-right:8px} .b-lead .l-foot{margin:10px 0 0;font:400 12px/1.4 var(--mono);color:var(--text-muted)}
 .b-lead li:last-child{border-bottom:0}
 .b-lead .l-k{color:var(--text-secondary);font-weight:500;font-size:14px}
-.b-lead b{font-size:clamp(24px,2.4vw,32px);white-space:nowrap}
+.b-lead b{font-size:clamp(20px,2vw,26px);white-space:nowrap}
 
 .top-list{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:4px}
 .top-list li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -77,7 +79,7 @@
   .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"chart chart" "value bank" "win lead" "top top"}
 }
 @media (max-width:560px){
-  .bento{grid-template-columns:1fr;grid-template-areas:"chart" "value" "bank" "win" "lead" "top"}
+  .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "value" "bank" "win" "lead" "top"}
   .b-head{flex-direction:column;align-items:stretch}
 }
 
@@ -94,7 +96,7 @@
 .orbit-labels span{position:absolute;left:0;top:0;padding:5px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--ink);
   font:500 11px/1 var(--mono);white-space:nowrap;color:var(--ink);transform:translate(-50%,-160%);transition:opacity .3s}
 .orbit-labels span i{font-style:normal;margin-left:6px}
-.orbit-labels .open{color:var(--text-muted)}
+.orbit-labels .open{color:var(--text-muted)} .orbit-labels .gain{color:var(--gain)} .orbit-labels .loss{color:var(--loss)}
 .orbit-hint{position:absolute;right:12px;bottom:10px;margin:0;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
 .orbit-card{margin-top:28px;min-height:120px}
 .orbit-card .oc-top{display:flex;align-items:center;gap:12px}
@@ -114,7 +116,7 @@
 .bar-track i{position:absolute;left:0;right:0;bottom:0;height:0;border:1px solid var(--ink);border-bottom:0;background:var(--ink);transition:height 1.8s var(--ease-out)}
 /* gold: grey hatching; the S&P 500: light grey dots (the chart's dashed / dotted lines, as fills) */
 .bar-col[data-k="gold"] .bar-track i{border-color:var(--gold);background:repeating-linear-gradient(-45deg,var(--gold) 0 1px,transparent 1px 7px)}
-.bar-col[data-k="tasi"] .bar-track i{border-color:#2E2E33;background:repeating-linear-gradient(0deg,#2E2E33 0 1px,transparent 1px 6px)}
+.bar-col[data-k="tasi"] .bar-track i{border-color:var(--tasi);background:repeating-linear-gradient(0deg,var(--tasi) 0 1px,transparent 1px 6px)}
 .bar-col[data-k="spx"] .bar-track i{border-color:var(--spx);background:radial-gradient(var(--spx) 1.1px,transparent 1.6px) 0 0/7px 7px}
 .bar-col p{margin:0;font:500 14px/1.3 var(--body);color:var(--text-secondary)}
 .bar-col p b{display:block;font:500 13px var(--mono);color:var(--text-muted);margin-top:2px}
@@ -184,7 +186,7 @@ body.still .hero-title .ch,body.still .hero-in{animation:none;opacity:1;transfor
 .fc-stage canvas{width:100%;height:100%}
 /* swatches: little tower faces, as the towers draw them */
 .sw{display:inline-block;flex:none;width:11px;height:11px;border:1.5px solid var(--ink);background:var(--paper)}
-.sw.fund{background:var(--ink)} .sw.gold{border-color:var(--gold)} .sw.spx{border-color:var(--spx)}
+.sw.fund{background:var(--ink)} .sw.gold{border-color:var(--gold)} .sw.spx{border-color:var(--spx)} .sw.tasi{border-color:var(--tasi)}
 .fc-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;font:500 13px/1.4 var(--body);color:var(--text-secondary)}
 .fc-legend span{display:inline-flex;align-items:center;gap:8px}
 .fc-side{display:grid;gap:16px;align-content:start}
@@ -198,5 +200,8 @@ body.still .hero-title .ch,body.still .hero-in{animation:none;opacity:1;transfor
 .fc-table tbody th i{margin-right:10px;vertical-align:-1px}
 .fc-table tr.fund td,.fc-table tr.fund th{color:var(--ink);font-weight:600}
 .fc-note{margin:0;color:var(--text-muted);font-size:13px;line-height:1.6}
-@media (max-width:1000px){.fc-grid{grid-template-columns:1fr}}
+@media (max-width:1000px){.fc-grid{grid-template-columns:minmax(0,1fr)}}
+.fc-table td+td{padding-left:10px}
+@media (max-width:400px){.fc-table td small{font-size:10px}}
+@media (max-width:360px){.seg button{padding:0 8px}.race-controls .seg button,.fc-controls .seg button{flex:1 1 auto}.fc-table td small{white-space:normal}}
 @media (max-width:560px){.fc-controls .seg{width:100%}.fc-controls .seg button{flex:1}}

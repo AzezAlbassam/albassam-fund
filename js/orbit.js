@@ -1,7 +1,7 @@
 // ============================================================
 // In orbit: every call is a small faceted planet circling the
 // core, drawn in black lines on white, live in 3D (Three.js).
-// Size = share of the pot; ink won, red lost, grey still open.
+// Size = share of the pot; ink won, red lost; open calls green while up, red while down.
 // Drag to spin, tap a planet to pick it.
 //   const o = await startOrbit(canvas, labelsEl, onPick);
 //   o.set(trades, pctOf)   // pctOf(trade) -> result % or null
@@ -11,12 +11,12 @@ import * as THREE from "three";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { esc } from "./shell.js?v=47";
-import { share } from "./roi.js?v=47";
+import { esc, openClass } from "./shell.js?v=48";
+import { share } from "./roi.js?v=48";
 
 const RADII = [2.1, 2.75, 3.4];
 const TILTS = [[0.0, 0.0], [0.28, 0.35], [-0.22, -0.4]];
-const COL = { win: 0x0b0b0c, loss: 0xd92d20, open: 0x8a8a93 };
+const COL = { win: 0x0b0b0c, loss: 0xd92d20, open: 0x8a8a93, gain: 0x0e7c47 };
 const PAPER = 0xffffff;
 
 export async function startOrbit(canvas, labelsEl, onPick) {
@@ -73,7 +73,7 @@ export async function startOrbit(canvas, labelsEl, onPick) {
     const was = new Map(planets.map(p => [p.t.id, p]));   // a live price tick must not send the planets back to the start
     for (const p of planets) { p.ring.remove(p.mesh); p.mat.dispose(); mats.splice(mats.indexOf(p.mat), 1); p.label.remove(); }
     planets = trades.map((t, i) => {
-      const pct = pctOf(t), kind = t.status === "active" ? "open" : (pct ?? 0) < 0 ? "loss" : "win";
+      const pct = pctOf(t), kind = t.status === "active" ? ({ gain: "gain", neg: "loss" }[openClass(pct)] || "open") : (pct ?? 0) < 0 ? "loss" : "win";
       const ri = i % 3, r = RADII[ri], old = was.get(t.id);
       const size = 0.13 + Math.sqrt(Math.max(share(t, trades) || 4, 4)) * 0.034;
       const mat = lineMat(COL[kind], 1.3);

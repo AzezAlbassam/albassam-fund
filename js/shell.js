@@ -4,8 +4,8 @@
 // build stamp and the "new version" bar. Plus small formatters.
 // ============================================================
 
-import { BUILD, DEMO } from "./config.js?v=47";
-import { today } from "./roi.js?v=47";
+import { BUILD, DEMO } from "./config.js?v=48";
+import { today } from "./roi.js?v=48";
 
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -80,7 +80,7 @@ export function initShell() {
   // the owner's "+ New call" button, only on a device where the manager signed in
   try {
     if (localStorage.getItem("af:owner") === "1" && !document.getElementById("addForm"))
-      import("./owner.js?v=47").then(m => m.startOwner()).catch(e => console.warn("quick add unavailable:", e));
+      import("./owner.js?v=48").then(m => m.startOwner()).catch(e => console.warn("quick add unavailable:", e));
   } catch (e) { /* storage blocked */ }
 
   // "Get the app": install on the phone's home screen
@@ -232,7 +232,6 @@ export const signedUsd = (v) => (v >= 0 ? "+" : "-") + "$" + Math.round(Math.abs
 export const pct1 = (p) => p == null || isNaN(p) ? "…" : Math.abs(p) < 0.05 ? "0.0%" : (p > 0 ? "+" : "-") + Math.abs(p).toFixed(1) + "%";
 export const pctBig = (p) => p == null || isNaN(p) ? "…" : Math.abs(p) < 1000 ? pct1(p)
   : (p >= 0 ? "+" : "-") + Math.round(Math.abs(p)).toLocaleString("en-US") + "%";
-export const pts1 = (p) => (p >= 0 ? "+" : "-") + Math.abs(p).toFixed(1) + " pts";
 export const shortUsd = (v) => v >= 1e6 ? "$" + +(v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + +(v / 1e3).toFixed(1) + "K" : "$" + Math.round(v);
 export const day = (d) => d ? MON[+d.slice(5, 7) - 1] + " " + +d.slice(8, 10) : "";
 export const dayYear = (d) => d ? day(d) + ", " + d.slice(0, 4) : "";
