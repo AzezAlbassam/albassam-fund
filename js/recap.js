@@ -6,10 +6,10 @@
 // With no ?m it shows the last finished month.
 // ============================================================
 
-import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=51";
-import { live, state } from "./live.js?v=51";
-import { today, wtOn, contribPts } from "./roi.js?v=51";
-import { loadRace, monthly } from "./series.js?v=51";
+import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=52";
+import { live, state } from "./live.js?v=52";
+import { today, wtOn, contribPts } from "./roi.js?v=52";
+import { loadRace, monthly } from "./series.js?v=52";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

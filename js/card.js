@@ -1,7 +1,7 @@
 // ============================================================
 // Share card: one call as a 1080x1350 picture for WhatsApp.
 // Drawn on a canvas in the site's own look (paper, ink, thin
-// lines; red only for a loss), then offered through the phone's
+// lines; red for a loss, green for an open call that is up, as on the site), then offered through the phone's
 // share sheet or as a download. Three kinds:
 //   NEW CALL     opened today or yesterday: its share of the pot leads
 //   OPEN CALL    still running: the return so far leads
@@ -11,13 +11,13 @@
 // Percent first; the stock's own price is the only dollar figure.
 // ============================================================
 
-import { state } from "./live.js?v=51";
-import { blendedPct, cashUsed, derive, exitPx, share, simulate, today } from "./roi.js?v=51";
-import { history } from "./history.js?v=51";
-import { pct1, usd2, day, dayYear, daysBetween } from "./shell.js?v=51";
+import { state } from "./live.js?v=52";
+import { blendedPct, cashUsed, derive, exitPx, share, simulate, today } from "./roi.js?v=52";
+import { history } from "./history.js?v=52";
+import { pct1, usd2, day, dayYear, daysBetween, openClass } from "./shell.js?v=52";
 
 const W = 1080, H = 1350;
-const GAIN = "#16A34A", INK = "#0B0B0C", PAPER = "#FFFFFF", CANVAS = "#DEDDD6", MUTED = "#585861", LOSS = "#D92D20", HAIR = "rgba(11,11,12,.16)";
+const GAIN = "#0E7C47", INK = "#0B0B0C", PAPER = "#FFFFFF", CANVAS = "#DEDDD6", MUTED = "#585861", LOSS = "#D92D20", HAIR = "rgba(11,11,12,.16)";
 const SANS = '"Geist",system-ui,sans-serif', MONO = '"Geist Mono",ui-monospace,monospace';
 const SITE = "azezalbassam.github.io/albassam-fund";
 
@@ -68,6 +68,7 @@ export function cardFacts(t, quotes = state.quotes, on = today(), add = false) {
     label: { new: "SHARE OF THE POT", open: "RETURN SO FAR", closed: "RETURN ON THIS CALL" }[kind],
     hero: kind === "new" ? size ?? "NEW" : pct == null ? "…" : pct1(pct),
     loss: kind !== "new" && pct != null && pct < 0,
+    gain: kind === "open" && openClass(pct) === "gain",   // the site's own rule for a green open call
     // a closed loss had nothing to purify (store.js purified), so it gets no note
     note: [kind === "new" && usedLine(cashUsed(state.trades, t, t.txns?.[0]), false),
       t.pur > 0 && (open ? `${+t.pur}% purification at close` : (t.grossPct ?? t.finalPct) > 0 && `after ${+t.pur}% purification`)].filter(Boolean).join("  ·  "),
@@ -114,6 +115,7 @@ function marks(t) {
 
 export async function drawCard(t, add = false) {
   const f = cardFacts(t, undefined, undefined, add);
+  const tone = f.loss ? LOSS : f.gain ? GAIN : INK;
   const [{ pts, ds }] = await Promise.all([holdLine(t, f), fonts()]);
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
@@ -166,7 +168,7 @@ export async function drawCard(t, add = false) {
   text(f.label, L, 588, `500 24px ${MONO}`, MUTED, "left", "4px");
   let size = 250;
   do { c.font = `700 ${size}px ${SANS}`; c.letterSpacing = "-8px"; size -= 10; } while (c.measureText(f.hero).width > CW - 112 && size > 90);
-  text(f.hero, L - 8, 596 + size * 0.86, c.font, f.loss ? LOSS : INK, "left", "-8px");
+  text(f.hero, L - 8, 596 + size * 0.86, c.font, tone, "left", "-8px");
   let ns = 30;   // a long note shrinks to fit the card
   do { c.font = `500 ${ns}px ${SANS}`; c.letterSpacing = "0px"; } while (c.measureText(f.note).width > CW - 112 && --ns > 18);
   if (f.note) text(f.note, L, 596 + size * 0.86 + 56, c.font, INK);
@@ -177,12 +179,12 @@ export async function drawCard(t, add = false) {
     const lo = Math.min(...pts), k = Math.max(...pts) - lo || 1;
     const xy = pts.map((v, i) => [gx0 + (i * (gx1 - gx0)) / (pts.length - 1), gy1 - ((v - lo) / k) * (gy1 - gy0)]);
     line(gx0, xy[0][1], gx1, xy[0][1], 2, MUTED, [4, 10]);
-    c.beginPath(); c.lineWidth = 7; c.lineJoin = c.lineCap = "round"; c.strokeStyle = f.loss ? LOSS : INK;
+    c.beginPath(); c.lineWidth = 7; c.lineJoin = c.lineCap = "round"; c.strokeStyle = tone;
     xy.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
     const [ex, ey] = xy.at(-1);
     c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.arc(xy[0][0], xy[0][1], 11, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = f.loss ? "rgba(217,45,32,.18)" : "rgba(11,11,12,.12)"; c.beginPath(); c.arc(ex, ey, 30, 0, 7); c.fill();
-    c.fillStyle = f.loss ? LOSS : INK; c.beginPath(); c.arc(ex, ey, 13, 0, 7); c.fill();
+    c.fillStyle = f.loss ? "rgba(217,45,32,.18)" : f.gain ? "rgba(14,124,71,.18)" : "rgba(11,11,12,.12)"; c.beginPath(); c.arc(ex, ey, 30, 0, 7); c.fill();
+    c.fillStyle = tone; c.beginPath(); c.arc(ex, ey, 13, 0, 7); c.fill();
     // marks go on top: a buy or sell on the first or latest day sits on the start or end dot
     marks(t).forEach(([d, label], n) => {
       let i = ds.findIndex(v => v >= d); if (i < 0) i = ds.length - 1;

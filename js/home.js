@@ -6,12 +6,12 @@
 // ============================================================
 
 import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, shortUsd,
-         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=51";
-import { live, state } from "./live.js?v=51";
-import { loadRace, raceSummary, cagr } from "./series.js?v=51";
-import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=51";
-import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=51";
-import { watchNews } from "./news.js?v=51";
+         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=52";
+import { live, state } from "./live.js?v=52";
+import { loadRace, raceSummary, cagr } from "./series.js?v=52";
+import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=52";
+import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=52";
+import { watchNews } from "./news.js?v=52";
 
 const $ = (s, r = document) => r.querySelector(s);
 initShell();
@@ -20,7 +20,7 @@ initShell();
 const media = $("#heroMedia");
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=51")
+import("./maze.js?v=52")
   .then(m => m.startMaze($("#maze"), { labelsEl: $("#mzLabels"), cols: phone ? 9 : 16, rows: 11,
     box: m.freeBox($("#maze"), $(".live-chip"), document.querySelectorAll(".live-chip, .hero-title .hl"), { bottom: 80 }) }))   // 80: the ticker
   .then(mz => { maze = mz; feedMaze(); onHeroScroll(); })
@@ -252,7 +252,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startOrbit } = await import("./orbit.js?v=51");
+    const { startOrbit } = await import("./orbit.js?v=52");
     orbit = await startOrbit($("#orbit"), $("#orbitLabels"), renderOrbitCard);
     feedOrbit();
   } catch (err) {
@@ -318,7 +318,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=51");
+    const { startTowers } = await import("./bars3d.js?v=52");
     fc.towers = await startTowers($("#fcCanvas"), $("#fcLabels"));
     renderForecast();
   } catch (err) { console.warn("3D forecast unavailable:", err); $("#fcStage").classList.add("fallback"); }

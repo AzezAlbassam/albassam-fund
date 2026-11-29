@@ -4,11 +4,11 @@
 // Everything re-renders from live(): trades, pot and quotes.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=51";
-import { live, state } from "./live.js?v=51";
-import { statPct, share, contribPts } from "./roi.js?v=51";
-import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=51";
-import { raceChart, bindRaceControls } from "./chart.js?v=51";
+import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=52";
+import { live, state } from "./live.js?v=52";
+import { statPct, share, contribPts } from "./roi.js?v=52";
+import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=52";
+import { raceChart, bindRaceControls } from "./chart.js?v=52";
 
 const $ = (id) => document.getElementById(id);
 const FAIL = "Analytics could not load right now. Try again in a minute.";
@@ -28,7 +28,7 @@ let race = null, status = "loading", key = "", seq = 0;
 /* ---------- header: the line maze, our fund's path climbing out of it ---------- */
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=51")
+import("./maze.js?v=52")
   .then(m => m.startMaze($("rhMaze"), { labelsEl: $("rhLabels"), cols: phone ? 8 : 12, rows: phone ? 7 : 9, seed: 20260712, spin: 0.035,
     box: m.freeBox($("rhMaze"), document.querySelector(".rh-copy"), undefined, { top: 128, bottom: 80 }) }))   // 128: under the CAGR pill; 80: the chart panel overlaps the header
   .then(mz => { maze = mz; feedMaze(); })
@@ -75,7 +75,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=51");
+    const { startTowers } = await import("./bars3d.js?v=52");
     towers = await startTowers($("pdCanvas"), $("pdLabels"), { yaw0: -0.45, pitch: 0.35, spin: 0.06 });
     podium();
   } catch (err) { console.warn("3D podium unavailable:", err); $("pdStage").classList.add("fallback"); }
