@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Albassam Fund">
 <meta property="og:description" content="Every stock call we make, measured against gold and the S&amp;P 500. Live.">
-<meta property="og:image" content="https://azezalbassam.github.io/albassam-fund/assets/og.jpg?v=52">
+<meta property="og:image" content="https://azezalbassam.github.io/albassam-fund/assets/og.jpg?v=53">
 <meta property="og:url" content="https://azezalbassam.github.io/albassam-fund/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8.5 24 16 8l7.5 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M11.6 18.6l3-2.6 2.2 1.8 3.4-3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +27,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js" crossorigin integrity="sha384-JU5BZoPLFT50NKsen0cKt0RTuYeiJ8LaXWA97AZ+JjLppaQ72oIFUVre0Vb/MBYO">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js" crossorigin integrity="sha384-4945sCngUQDV87Ya/YMj0C/CtNaGKMyhUP6ilixT6PaLNU/Wfb64r91sLpw+uD/q">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=52">
-<link rel="stylesheet" href="css/home.css?v=52">
+<link rel="stylesheet" href="css/site.css?v=53">
+<link rel="stylesheet" href="css/home.css?v=53">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
 "integrity":{
 "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js":"sha384-JU5BZoPLFT50NKsen0cKt0RTuYeiJ8LaXWA97AZ+JjLppaQ72oIFUVre0Vb/MBYO",
@@ -92,14 +92,14 @@
       <div class="section-head">
         <div>
           <p class="kicker" data-reveal>The scoreboard</p>
-          <h2 id="scoreH" data-reveal>Where we stand today.</h2>
+          <h2 id="scoreH" class="claim" data-reveal>Where we stand today.</h2>
         </div>
         <a class="link-arrow" href="race.html" data-reveal>Full analytics</a>
       </div>
       <div class="bento" data-stagger>
         <article class="glass glow b-chart" aria-labelledby="chartH">
           <div class="b-head">
-            <h3 id="chartH">Performance since May 19</h3>
+            <h3 id="chartH" class="claim">Performance since May 19</h3>
             <div class="race-controls" id="raceControls">
               <div class="seg" role="group" aria-label="Compare with">
                 <button type="button" data-bench="gold" aria-pressed="false">vs Gold</button>
@@ -115,7 +115,7 @@
             </div>
           </div>
           <div id="raceChart" style="--race-h:clamp(260px,30vw,360px)"></div>
-          <div class="race-legend" id="raceLegend"></div>
+          <p class="chart-src" id="raceLegend"></p>
         </article>
 
         <article class="glass b-stat b-value">
@@ -157,7 +157,7 @@
         </article>
 
         <article class="glass b-top" aria-labelledby="topH">
-          <h3 id="topH">Top calls</h3>
+          <h3 id="topH" class="claim">Top calls</h3>
           <ol class="top-list" id="topList"></ol>
           <a class="link-arrow" href="ledger.html">See all calls</a>
         </article>
@@ -170,7 +170,7 @@
     <div class="wrap orbit-grid">
       <div class="orbit-copy">
         <p class="kicker" data-reveal>In orbit</p>
-        <h2 id="orbitH" data-reveal>Every call, circling the core.</h2>
+        <h2 id="orbitH" class="claim" data-reveal>Every call, circling the core.</h2>
         <p class="lede" data-reveal>Each planet is one of our calls. Bigger means more of the pot. Black won, red lost. Open calls are green while up, red while down. Drag it, spin it, tap a planet.</p>
         <div class="glass orbit-card" id="orbitCard" data-reveal aria-live="polite">
           <p class="muted">Tap a planet to see the call.</p>
@@ -190,7 +190,7 @@
       <div class="section-head">
         <div>
           <p class="kicker" data-reveal>What if</p>
-          <h2 id="wifH" data-reveal>Same day. Four results.</h2>
+          <h2 id="wifH" class="claim" data-reveal>Same day. Four results.</h2>
           <p class="lede" data-reveal>Each bar is the return since May 19. Pick an amount to see it in money too.</p>
         </div>
         <div class="seg amounts" role="group" aria-label="Amount" data-reveal>
@@ -215,7 +215,7 @@
       <div class="section-head">
         <div>
           <p class="kicker" data-reveal>The forecast</p>
-          <h2 id="fcH" data-reveal>If we keep this up.</h2>
+          <h2 id="fcH" class="claim" data-reveal>If we keep this up.</h2>
           <p class="lede" data-reveal>How much the fund could grow, in %, year by year. Hold it up against your own money. A projection, not a promise.</p>
         </div>
       </div>
@@ -238,7 +238,7 @@
             <canvas id="fcCanvas" role="img" aria-label="3D towers: what the pot could become each year"></canvas>
             <div class="t3-labels" id="fcLabels" aria-hidden="true"></div>
           </div>
-          <p class="fc-legend"><span><i class="sw fund"></i>Our fund</span><span><i class="sw spx"></i>S&amp;P 500, about 10% a year</span><span><i class="sw gold"></i>Gold, about 8% a year</span></p>
+          <p class="chart-src">The S&amp;P 500 at about 7% a year and gold at about 4% a year: the average of banks' long-term estimates (10 banks for the S&amp;P 500, 5 for gold, which range from -1.3% to +7.5%), read Nov 29, 2026. Estimates, not results.</p>
         </div>
         <div class="fc-side">
           <div class="glass fc-big" data-reveal>
@@ -264,7 +264,7 @@
       <div class="section-head">
         <div>
           <p class="kicker" data-reveal>The record</p>
-          <h2 id="recordH" data-reveal>Latest calls, closed and counted.</h2>
+          <h2 id="recordH" class="claim" data-reveal>Latest calls, closed and counted.</h2>
         </div>
         <a class="link-arrow" href="ledger.html" data-reveal>See every call</a>
       </div>
@@ -276,7 +276,7 @@
   <section class="section book" id="book" aria-labelledby="bookH">
     <div class="wrap">
       <p class="kicker" data-reveal>On the book</p>
-      <h2 id="bookH" data-reveal>What we hold right now.</h2>
+      <h2 id="bookH" class="claim" data-reveal>What we hold right now.</h2>
       <div id="bookList" class="book-list">
         <div class="glass book-empty" data-reveal><p class="muted">Connecting to the fund…</p></div>
       </div>
@@ -317,6 +317,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/home.js?v=52"></script>
+<script type="module" src="js/home.js?v=53"></script>
 </body>
 </html>

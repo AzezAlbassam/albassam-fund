@@ -4,18 +4,20 @@
 // Everything re-renders from live(): trades, pot and quotes.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=52";
-import { live, state } from "./live.js?v=52";
-import { statPct, share, contribPts } from "./roi.js?v=52";
-import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=52";
-import { raceChart, bindRaceControls } from "./chart.js?v=52";
+import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=53";
+import { live, state } from "./live.js?v=53";
+import { statPct, share, contribPts, simulate } from "./roi.js?v=53";
+import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=53";
+import { raceChart, bindRaceControls, viewValues, chartClaim } from "./chart.js?v=53";
+import { podiumClaim, numbersClaim, monthsClaim, yearsClaim, attributionClaim } from "./claims.js?v=53";
 
 const $ = (id) => document.getElementById(id);
+// a chart's title is its claim: one sentence from the data, rewritten on every refresh (claims.js)
+const say = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
 const FAIL = "Analytics could not load right now. Try again in a minute.";
 const EMPTY = "Nothing to show until the first sized call.";
 // [key, name]: our fund is drawn solid ink, gold dashed grey, the S&P dotted grey (site.css)
 const SERIES = [["fund", "Our fund"], ["gold", "Gold"], ["spx", "S&amp;P 500"], ["tasi", "TASI"]];
-const RANGES = { "1M": 22, "3M": 64 };   // ponytail: mirrors chart.js RANGES (the chart does not expose its slice)
 
 initShell();
 const chart = raceChart($("race"));
@@ -28,7 +30,7 @@ let race = null, status = "loading", key = "", seq = 0;
 /* ---------- header: the line maze, our fund's path climbing out of it ---------- */
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=52")
+import("./maze.js?v=53")
   .then(m => m.startMaze($("rhMaze"), { labelsEl: $("rhLabels"), cols: phone ? 8 : 12, rows: phone ? 7 : 9, seed: 20260712, spin: 0.035,
     box: m.freeBox($("rhMaze"), document.querySelector(".rh-copy"), undefined, { top: 128, bottom: 80 }) }))   // 128: under the CAGR pill; 80: the chart panel overlaps the header
   .then(mz => { maze = mz; feedMaze(); })
@@ -65,6 +67,7 @@ let towers = null;
 function podium() {
   if (!towers || status !== "ok") return;
   const s = raceSummary(race), n = race.days.length - 1;
+  say("pdTitle", podiumClaim(s));
   const rows = [["fund", "Our fund", race.fund[n], 0x0b0b0c], ["gold", "Gold", race.gold[n], 0xb07c0a], ["spx", "S&amp;P 500", race.spx[n], 0xc8102e], ["tasi", "TASI", race.tasi[n], 0x1d5fd0]];
   const max = Math.max(...rows.map(r => r[2]));
   towers.set(rows.map(([k, name, v, color], i) => ({ id: k, x: (i - 1.5) * 1.6, z: 0, h: 0.4 + v / max * 4, color, w: 1.05,
@@ -75,7 +78,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=52");
+    const { startTowers } = await import("./bars3d.js?v=53");
     towers = await startTowers($("pdCanvas"), $("pdLabels"), { yaw0: -0.45, pitch: 0.35, spin: 0.06 });
     podium();
   } catch (err) { console.warn("3D podium unavailable:", err); $("pdStage").classList.add("fallback"); }
@@ -115,19 +118,23 @@ function cagrChip() {
     : `Compound annual growth rate as a pace: from ${howLong(c.years)} of history, not a full year yet`;
 }
 
-/* ---------- legend under the chart: latest values for the current view ---------- */
+/* ---------- around the chart: its claim, what is measured, three numbers, the source ---------- */
+// No legend: the lines are named at their ends (chart.js). The claim follows the view; the tiles cover the whole record.
 function legend() {
-  const el = $("legend");
-  if (status !== "ok") { el.innerHTML = ""; return; }
-  const { bench, range, unit } = chart.opts;
-  const keys = ["fund", ...(bench === "both" ? ["gold", "spx", "tasi"] : [bench])];
-  const n = race.days.length - 1, i0 = RANGES[range] ? Math.max(0, n - RANGES[range]) : 0;
-  const val = (k) => unit === "pct"
-    ? pct1((race[k][n] / race[k][i0] - 1) * 100)
-    : usd0(k === "fund" ? race.fund[n] : race[k][n] / race[k][i0] * race.fund[i0]);
-  el.innerHTML = SERIES.filter(([k]) => keys.includes(k)).map(([k, name]) =>
-    `<span><i class="${k}"></i>${name} <b>${val(k)}</b></span>`).join("") +
-    `<span class="asof">Through ${dayYear(race.days[n])}</span>`;
+  if (status !== "ok") { $("rcSub").textContent = stateMsg(); $("rcTiles").innerHTML = $("legend").textContent = ""; return; }
+  const o = chart.opts, v = viewValues(race, o), n = race.days.length - 1;
+  say("rcClaim", chartClaim(race, o));
+  say("rcSub", `Each line is ${o.unit === "usd" ? "the same money at the start, in dollars" : "the return on the same starting pot, in %"}, ${day(o.range === "ALL" ? race.first : v.from)} to ${dayYear(v.asOf)}. Open calls count at today's price.`);
+  let pk = 0, dd = [0, 0, 0];   // the deepest drop, with its two dates
+  race.fund.forEach((x, i) => { if (x > race.fund[pk]) pk = i; const d = (x / race.fund[pk] - 1) * 100; if (d < dd[0]) dd = [d, pk, i]; });
+  const sim = simulate(state.trades, state.quotes, state.pot), closed = state.trades.filter(t => t.status === "closed" && t.finalPct != null);
+  const open = state.trades.filter(t => t.status === "active"), down = open.filter(t => statPct(t, state.quotes) < -0.05).length;
+  $("rcTiles").innerHTML = [
+    dd[0] < -0.05 && [pct1(dd[0]), `Our fund's deepest drop on the way, from ${day(race.days[dd[1]])} to ${dayYear(race.days[dd[2]])}.`],
+    [pct1(sim.realizedPct), open.length ? `Banked from sales. Open calls, at today's price, bring the total to ${pct1(sim.totalPct)}.` : "Banked from sales. No call is open."],
+    closed.length && [`${closed.filter(t => t.finalPct > 0).length} of ${closed.length}`, "Closed calls won. " + (open.length ? `${open.length} still open, ${down || "none"} of them down.` : "No call is open.")],
+  ].filter(Boolean).map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join("");
+  say("legend", `Source: the fund's own record and daily closes (GLD for gold, the S&P 500 index, TASI), through ${dayYear(race.days[n])}. Calls made before Jul 3, 2026 carry the dates of their WhatsApp messages; their sizes are estimates. Hover or touch the chart for any day.`);
 }
 
 /* ---------- the numbers behind the lines ---------- */
@@ -137,6 +144,8 @@ function numbers() {
   const own = race.tasiOwn?.v.length > 2 ? race.tasiOwn : null;   // TASI's own Sun-Thu sessions
   const S = Object.fromEntries(SERIES.map(([k]) => [k, k === "tasi" && own ? seriesStats(own.days, own.v) : seriesStats(race.days, race[k])]));
   $("nbSpan").textContent = `${dayYear(race.first)} to ${dayYear(race.days[race.days.length - 1])}`;
+  const pick = (f) => Object.fromEntries(SERIES.map(([k]) => [k, S[k][f]]));
+  say("nbTitle", numbersClaim(pick("ret"), pick("maxDD")));
   const dayCell = (x) => x ? `${pc(x.pct)}<small>${day(x.d)}</small>` : `<span class="muted">Too early</span>`;
   // CAGR from each Return above, over the same dates (all four share them)
   const n = race.days.length - 1, C = Object.fromEntries(SERIES.map(([k]) => [k, cagr(1, 1 + S[k].ret / 100, race.days[0], race.days[n])]));
@@ -164,6 +173,7 @@ function months() {
   if (status !== "ok") { box.innerHTML = note(stateMsg()); return; }
   const M = monthly(race);
   if (!M.length) { box.innerHTML = note("The first month is still running."); return; }
+  say("mmTitle", monthsClaim(M));
   const max = Math.max(...M.flatMap(m => [m.fund, m.gold, m.spx, m.tasi].map(Math.abs)), 1e-9);
   // ink (or red, for a loss) in four steps; sqrt keeps a +2% gold month visible next to a +40% fund month
   const tint = (v) => (0.03 + 0.07 * Math.ceil(4 * Math.sqrt(Math.min(1, Math.abs(v) / max)))).toFixed(2);
@@ -195,6 +205,7 @@ function years() {
   </table>`;
   if (!box._end) { box._end = true; box.scrollLeft = box.scrollWidth; }   // many years: open on the latest one
   const c = Y[last].cagr, so = (race.fund[race.days.length - 1] / race.fund[0] - 1) * 100;
+  say("yrTitle", yearsClaim(so, c, c ? howLong(c.years) : "", Y[last].y));
   const what = "CAGR (compound annual growth rate) is the one steady yearly rate that turns the starting pot into today's value";
   const paced = Y.some(r => r.cagr && !r.cagr.full);   // the first year's column stays a pace after the anniversary
   noteEl.textContent = !c ? "" : c.full ? `${what}: ${pct1(c.pct)} a year over ${howLong(c.years)}.` +
@@ -213,6 +224,7 @@ function bars() {
     .filter(Boolean)
     .sort((a, b) => b.p - a.p);   // the return leads; what it added to the pot comes second
   if (!rows.length) { el.innerHTML = `<li class="state-note">${EMPTY}</li>`; return; }
+  say("lbTitle", attributionClaim(rows.map(r => ({ ticker: r.t.ticker, pts: r.pts, open: r.t.status === "active" }))));
   const pos = Math.max(0, ...rows.map(r => r.p)), neg = Math.max(0, ...rows.map(r => -r.p));
   const span = pos + neg || 1;
   el.style.setProperty("--z", (neg / span * 100).toFixed(2) + "%");   // the zero line

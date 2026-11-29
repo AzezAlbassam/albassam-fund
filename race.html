@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Albassam Fund">
 <meta property="og:description" content="Every stock call we make, measured against gold and the S&amp;P 500.">
-<meta property="og:image" content="https://azezalbassam.github.io/albassam-fund/assets/og.jpg?v=52">
+<meta property="og:image" content="https://azezalbassam.github.io/albassam-fund/assets/og.jpg?v=53">
 <meta property="og:url" content="https://azezalbassam.github.io/albassam-fund/race.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8.5 24 16 8l7.5 16' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M11.6 18.6l3-2.6 2.2 1.8 3.4-3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +27,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js" crossorigin integrity="sha384-JU5BZoPLFT50NKsen0cKt0RTuYeiJ8LaXWA97AZ+JjLppaQ72oIFUVre0Vb/MBYO">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js" crossorigin integrity="sha384-4945sCngUQDV87Ya/YMj0C/CtNaGKMyhUP6ilixT6PaLNU/Wfb64r91sLpw+uD/q">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=52">
-<link rel="stylesheet" href="css/race.css?v=52">
+<link rel="stylesheet" href="css/site.css?v=53">
+<link rel="stylesheet" href="css/race.css?v=53">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},
 "integrity":{
@@ -91,6 +91,8 @@
   <section class="section rc" aria-label="Performance chart">
     <div class="wrap">
       <div class="glass glow rc-panel" data-reveal>
+        <h2 class="claim" id="rcClaim">Our fund against the market.</h2>
+        <p class="claim-sub" id="rcSub"></p>
         <div class="race-controls" id="raceControls">
           <div class="seg" role="group" aria-label="Compare with">
             <button type="button" data-bench="gold" aria-pressed="false">vs Gold</button>
@@ -109,7 +111,8 @@
           </div>
         </div>
         <div id="race" style="--race-h:clamp(340px,52vw,560px)"></div>
-        <div class="race-legend" id="legend"></div>
+        <div class="ctx" id="rcTiles"></div>
+        <p class="chart-src" id="legend"></p>
       </div>
     </div>
   </section>
@@ -119,7 +122,7 @@
     <div class="wrap pd-grid">
       <div>
         <p class="kicker" data-reveal>The podium</p>
-        <h2 id="pdTitle" data-reveal>Same start, four heights.</h2>
+        <h2 id="pdTitle" class="claim" data-reveal>Same start, four heights.</h2>
         <p class="lede" data-reveal>Each tower is the return since the first call, on its own path. Drag to spin it.</p>
       </div>
       <div class="glass glow pd-card" data-reveal>
@@ -138,7 +141,7 @@
       <div class="split">
         <div class="split-head" data-reveal>
           <p class="kicker">Side by side</p>
-          <h2 id="nbTitle">The numbers behind the lines.</h2>
+          <h2 id="nbTitle" class="claim">The numbers behind the lines.</h2>
           <p class="span-note" id="nbSpan"></p>
         </div>
         <div class="glass nb-box" data-reveal>
@@ -154,7 +157,7 @@
   <section class="section mm" aria-labelledby="mmTitle">
     <div class="wrap">
       <p class="kicker" data-reveal>The calendar</p>
-      <h2 id="mmTitle" data-reveal>Month by month.</h2>
+      <h2 id="mmTitle" class="claim" data-reveal>Month by month.</h2>
       <div class="glass mm-box" data-reveal>
         <div class="tscroll" id="mmBox" tabindex="0" role="region" aria-labelledby="mmTitle">
           <p class="state-note busy">Loading the months…</p>
@@ -168,7 +171,7 @@
   <section class="section yr" aria-labelledby="yrTitle">
     <div class="wrap">
       <p class="kicker" data-reveal>The long view</p>
-      <h2 id="yrTitle" data-reveal>Year by year.</h2>
+      <h2 id="yrTitle" class="claim" data-reveal>Year by year.</h2>
       <div class="glass nb-box" data-reveal>
         <div class="tscroll" id="yrBox" tabindex="0" role="region" aria-labelledby="yrTitle">
           <p class="state-note busy">Loading the years…</p>
@@ -183,7 +186,7 @@
     <div class="wrap split">
       <div class="split-head" data-reveal>
         <p class="kicker">Attribution</p>
-        <h2 id="lbTitle">Every call, by its return.</h2>
+        <h2 id="lbTitle" class="claim">Every call, by its return.</h2>
         <p class="lede">Each bar is one call's return. Underneath: what it added to the fund. Together they add up to our total return. Open calls are green while up, red while down.</p>
       </div>
       <ol class="lb glass" id="leadBars" data-reveal role="list">
@@ -231,6 +234,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/race.js?v=52"></script>
+<script type="module" src="js/race.js?v=53"></script>
 </body>
 </html>

@@ -7,15 +7,15 @@
 // Firestore rules enforce owner-only writes server-side too.
 // ============================================================
 
-import { DEMO, firebaseConfig, OWNER_EMAIL } from "./config.js?v=52";
-import { store, purified } from "./store.js?v=52";
-import { addPick, addWt, cashProblem, kNow, newPick, potUsd, unreadable } from "./cashpick.js?v=52";
-import { healRecord } from "./owner.js?v=52";
-import { live, state } from "./live.js?v=52";
-import { quotes, fetchProfile, checkTicker } from "./prices.js?v=52";
-import { watchNews } from "./news.js?v=52";
-import { derive, blendedPct, simulate, computeStats, fmtPct, today, exitPx, cashPct, lastAdd, parseNum, share, contribPts } from "./roi.js?v=52";
-import { initShell, observeReveals, roll, countTo, esc, logoHtml, pctClass, usd0, usd2, pct1, shortUsd, day, dayYear, daysBetween, sessionWord } from "./shell.js?v=52";
+import { DEMO, firebaseConfig, OWNER_EMAIL } from "./config.js?v=53";
+import { store, purified } from "./store.js?v=53";
+import { addPick, addWt, cashProblem, kNow, newPick, potUsd, unreadable } from "./cashpick.js?v=53";
+import { healRecord } from "./owner.js?v=53";
+import { live, state } from "./live.js?v=53";
+import { quotes, fetchProfile, checkTicker } from "./prices.js?v=53";
+import { watchNews } from "./news.js?v=53";
+import { derive, blendedPct, simulate, computeStats, fmtPct, today, exitPx, cashPct, lastAdd, parseNum, share, contribPts } from "./roi.js?v=53";
+import { initShell, observeReveals, roll, countTo, esc, logoHtml, pctClass, usd0, usd2, pct1, shortUsd, day, dayYear, daysBetween, sessionWord } from "./shell.js?v=53";
 
 const $ = (s, r = document) => r.querySelector(s);
 const WAIT = "…";
@@ -396,7 +396,7 @@ document.addEventListener("click", async (e) => {
   if (!t) return;
   const act = btn.dataset.act;
   try {
-    if (act === "share") return void (await import("./card.js?v=52")).shareCall(t);
+    if (act === "share") return void (await import("./card.js?v=53")).shareCall(t);
     if (act === "del" || act === "reopen" || act === "undo") {
       // two-step: the first click arms the button, a second one at least
       // half a second later confirms (a double-click can never do both)

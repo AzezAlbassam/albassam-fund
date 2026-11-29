@@ -202,14 +202,15 @@ body>.demo-chip{position:absolute;z-index:49;top:calc(var(--nav-h) + env(safe-ar
 /* ---------- race chart (shared component) ---------- */
 .race{position:relative;width:100%;height:var(--race-h,420px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .race svg{width:100%;height:100%;overflow:visible}
-.race .grid line{stroke:rgba(11,11,12,.08);stroke-width:1}
+.race .lab{font:500 12px var(--mono);fill:var(--text-muted);opacity:0;transition:opacity .8s var(--ease-out) 1.6s}   /* end labels, each in its line's colour */
+.race.drawn .lab{opacity:1}
+.race .lab.fund{font-weight:600;font-size:13px;fill:var(--ink)} .race .lab.gold{fill:var(--gold)} .race .lab.spx{fill:var(--spx)} .race .lab.tasi{fill:var(--tasi)}
+@media (max-width:720px){.race .lab{font-size:10.5px} .race .lab.fund{font-size:11px}}
 .race .axis text{fill:var(--text-muted);font:400 11px var(--mono)}
 .race .line{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .race .line.fund{stroke:var(--ink);stroke-width:3}
 .race .line.gold{stroke:var(--gold);stroke-width:1.8}
 .race .line.spx{stroke:var(--spx);stroke-width:1.8}
-.race .lead{opacity:0;transition:opacity 1.2s var(--ease-out) .9s}
-.race.drawn .lead{opacity:1}
 .race .line.gold{stroke-dasharray:6 5}
 .race .line.spx{stroke-dasharray:1.5 5}
 .race .end.gold,.race .end.spx,.race .end.tasi{fill:currentColor} .race .dot.gold,.race .dot.spx,.race .dot.tasi{stroke:currentColor}
@@ -231,19 +232,18 @@ body>.demo-chip{position:absolute;z-index:49;top:calc(var(--nav-h) + env(safe-ar
 .race-tip .r b{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
 .race-tip .k::before{content:"";display:inline-block;width:10px;height:2px;margin-right:8px;vertical-align:middle;background:currentColor}
 .race-tip .k.jade,.race-tip .k.fund{color:var(--fund)}
-.race-lead{position:absolute;right:0;z-index:2;transform:translateY(-50%);text-align:right;pointer-events:none;
-  font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);opacity:0;transition:opacity .8s var(--ease-out) 1.8s}
-.race.drawn .race-lead{opacity:1}
-.race-lead b{display:block;font:600 22px/1.15 var(--display);letter-spacing:-.03em;text-transform:none;white-space:nowrap;color:var(--ink)}
-.race-lead.behind b{color:var(--loss)}
-.race-legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font:500 14px/1.4 var(--body);color:var(--text-secondary)}
-.race-legend span{display:inline-flex;align-items:baseline;gap:8px}
-.race-legend>span{color:var(--text-secondary)}   /* a .gold/.spx span keeps readable text; only its swatch is grey */
-.race-legend i{width:20px;height:0;border-top:3px solid var(--ink);display:inline-block;transform:translateY(-4px);background:none!important}
-.race-legend .gold i,.race-legend i.gold{border-top:2px dashed var(--gold)}
-.race-legend .spx i,.race-legend i.spx{border-top:2px dotted var(--spx)}
-.race-legend .tasi i,.race-legend i.tasi{border:0;height:2px;background:repeating-linear-gradient(90deg,var(--tasi) 0 8px,transparent 8px 11px,var(--tasi) 11px 13px,transparent 13px 16px)!important}
-.race-legend b{font:500 14px var(--mono);font-variant-numeric:tabular-nums;color:var(--text-primary)}
+/* five Cs: a chart's title is its claim, one sentence written from the data; under it the numbers that answer the next question, then the source */
+h2.claim{font-size:clamp(24px,2.8vw,36px);line-height:1.14;letter-spacing:-.025em;max-width:32ch;text-wrap:balance}
+.split-head h2.claim{font-size:clamp(22px,2.2vw,30px)}
+h3.claim{font-size:clamp(18px,1.9vw,23px);line-height:1.22;letter-spacing:-.015em;max-width:34ch;text-wrap:balance}
+.claim-sub{color:var(--text-muted);font-size:15px;line-height:1.5;margin:10px 0 0;max-width:64ch}
+.ctx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.ctx:empty{display:none}
+.ctx b{display:block;font:700 clamp(24px,2.6vw,30px)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ctx span{display:block;color:var(--text-muted);font-size:13.5px;line-height:1.45;margin-top:8px;max-width:34ch}
+@media (max-width:720px){.ctx{grid-template-columns:1fr;gap:16px}}
+.chart-src{color:var(--text-muted);font-size:12px;line-height:1.5;margin:18px 0 0;max-width:none}
+.chart-src:empty{display:none}
 .race-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-muted);font:400 14px var(--body)}
 .race-empty[hidden]{display:none}
 .race-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -306,7 +306,7 @@ body.still *,body.still *::before,body.still *::after{animation-play-state:pause
   .molten{transform:none!important}
   .glow::before{opacity:1!important;transform:none!important}
   .race .line{clip-path:none!important}
-  .race .lead,.race-lead{opacity:1!important}
+  .race .lab{opacity:1!important}
 }
 
 /* ---------- the owner's buttons inside a call (Portfolio tab): only for the signed-in manager ---------- */

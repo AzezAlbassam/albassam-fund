@@ -6,10 +6,11 @@
 // With no ?m it shows the last finished month.
 // ============================================================
 
-import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=52";
-import { live, state } from "./live.js?v=52";
-import { today, wtOn, contribPts } from "./roi.js?v=52";
-import { loadRace, monthly } from "./series.js?v=52";
+import { initShell, observeReveals, countTo, pct1, onPot, day, esc, logoHtml } from "./shell.js?v=53";
+import { live, state } from "./live.js?v=53";
+import { today, wtOn, contribPts } from "./roi.js?v=53";
+import { loadRace, monthly } from "./series.js?v=53";
+import { recapClaim } from "./claims.js?v=53";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -78,9 +79,7 @@ function paint(M) {
   const big = $("rcFund");
   big.classList.toggle("neg", cur.fund < 0);
   countTo(big, cur.fund, pct1, 1600);
-  const beat = SERIES.slice(1).filter(([k]) => cur.fund > cur[k]).length;
-  $("rcSub").textContent = beat === 3 ? "Ahead of gold, the S&P 500 and TASI this month."
-    : beat === 0 ? "Behind gold, the S&P 500 and TASI this month." : `Ahead of ${beat} of the 3 benchmarks this month.`;
+  $("rcSub").textContent = recapClaim(cur, running) + ".";
   const lo = Math.min(0, ...SERIES.map(([k]) => cur[k])), hi = Math.max(0, ...SERIES.map(([k]) => cur[k])), span = hi - lo || 1;
   const bars = $("rcBars");
   bars.style.setProperty("--z", ((-lo / span) * 100).toFixed(2) + "%");

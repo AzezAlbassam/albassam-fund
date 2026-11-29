@@ -11,10 +11,10 @@
 // Percent first; the stock's own price is the only dollar figure.
 // ============================================================
 
-import { state } from "./live.js?v=52";
-import { blendedPct, cashUsed, derive, exitPx, share, simulate, today } from "./roi.js?v=52";
-import { history } from "./history.js?v=52";
-import { pct1, usd2, day, dayYear, daysBetween, openClass } from "./shell.js?v=52";
+import { state } from "./live.js?v=53";
+import { blendedPct, cashUsed, derive, exitPx, share, simulate, today } from "./roi.js?v=53";
+import { history } from "./history.js?v=53";
+import { pct1, usd2, day, dayYear, daysBetween, openClass } from "./shell.js?v=53";
 
 const W = 1080, H = 1350;
 const GAIN = "#0E7C47", INK = "#0B0B0C", PAPER = "#FFFFFF", CANVAS = "#DEDDD6", MUTED = "#585861", LOSS = "#D92D20", HAIR = "rgba(11,11,12,.16)";

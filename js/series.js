@@ -13,10 +13,10 @@
 // the first call.
 // ============================================================
 
-import { history, stepper } from "./history.js?v=52";
-import { watchTickers } from "./prices.js?v=52";
-import { DEMO } from "./config.js?v=52";
-import { afterClose, sizePts } from "./roi.js?v=52";
+import { history, stepper } from "./history.js?v=53";
+import { watchTickers } from "./prices.js?v=53";
+import { DEMO } from "./config.js?v=53";
+import { afterClose, sizePts } from "./roi.js?v=53";
 
 export const GOLD = "GLD", SPX = "^GSPC", TASI = "^TASI.SR";   // TASI: the Saudi market, in SAR (a % is a %)
 const SPX_LIVE = ".SPX";   // CNBC's name for the S&P 500 (TASI has no live source)

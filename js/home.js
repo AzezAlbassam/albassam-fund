@@ -6,21 +6,24 @@
 // ============================================================
 
 import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, shortUsd,
-         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=52";
-import { live, state } from "./live.js?v=52";
-import { loadRace, raceSummary, cagr } from "./series.js?v=52";
-import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=52";
-import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=52";
-import { watchNews } from "./news.js?v=52";
+         day, dayYear, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=53";
+import { live, state } from "./live.js?v=53";
+import { loadRace, raceSummary, cagr } from "./series.js?v=53";
+import { raceChart, bindRaceControls, viewValues, chartClaim } from "./chart.js?v=53";
+import { scoreClaim, topClaim, orbitClaim, whatIfClaim, forecastClaim, recordClaim, bookClaim } from "./claims.js?v=53";
+import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=53";
+import { watchNews } from "./news.js?v=53";
 
 const $ = (s, r = document) => r.querySelector(s);
+// a chart's title is its claim: one sentence from the data, rewritten on every refresh (claims.js)
+const say = (sel, text) => { const el = $(sel); if (el.textContent !== text) el.textContent = text; };
 initShell();
 
 /* =================== HERO: the maze, our fund's line climbing out =================== */
 const media = $("#heroMedia");
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=52")
+import("./maze.js?v=53")
   .then(m => m.startMaze($("#maze"), { labelsEl: $("#mzLabels"), cols: phone ? 9 : 16, rows: 11,
     box: m.freeBox($("#maze"), $(".live-chip"), document.querySelectorAll(".live-chip, .hero-title .hl"), { bottom: 80 }) }))   // 80: the ticker
   .then(mz => { maze = mz; feedMaze(); onHeroScroll(); })
@@ -99,6 +102,9 @@ function renderScore() {
   const wins = closed.filter(t => t.finalPct > 0).length, rate = closed.length ? Math.round(wins / closed.length * 100) : 0;
   $("#winPct").textContent = rate + "%";
   $("#winFoot").textContent = closed.length ? `${wins} of ${closed.length} closed calls won` : "No closed calls yet";
+  const open = state.trades.filter(t => t.status === "active").length;
+  say("#scoreH", scoreClaim(sim.totalPct, sim.realizedPct, open));
+  say("#orbitH", orbitClaim(state.trades.filter(t => t.status === "closed").length, open));
   onReveal($(".b-win").closest("[data-stagger]"), () => $("#winRing").setAttribute("stroke-dasharray", `${rate} 100`));
   renderTop();
 }
@@ -106,18 +112,16 @@ function renderScore() {
 function legend() {
   const box = $("#raceLegend");
   if (!race) { box.innerHTML = ""; return; }
-  const o = chart.opts, s = viewValues(race, o), b = o.bench, f = o.unit === "pct" ? pct1 : usd0;
-  const item = (k, name, v) => `<span class="${k}"><i></i>${name} <b>${f(v)}</b></span>`;   // site.css: gold dashed, S&P dotted
-  box.innerHTML = item("fund", "Our fund", s.fund) +
-    [["gold", "Gold"], ["spx", "S&amp;P 500"], ["tasi", "TASI"]].filter(([k]) => b === "both" || b === k).map(([k, name]) => item(k, name, s[k])).join("") +
-    `<span class="muted">as of ${day(s.asOf)}</span>`;
-  $("#chartH").textContent = o.range === "ALL" ? "Performance since " + day(race.first) : `Last ${o.range === "1M" ? "month" : "3 months"}, since ${day(s.from)}`;
+  // no legend: the lines are named at their ends. Under the chart: what is measured, and as of when
+  box.textContent = `Each line is the return on the same starting pot, in %, through ${dayYear(viewValues(race, chart.opts).asOf)}. Hover or touch the chart for any day.`;
+  say("#chartH", chartClaim(race, chart.opts));
 }
 
 /* ---------- top calls (by the return each row prints, the same order as Analytics) ---------- */
 function renderTop() {
   const rows = state.trades.filter(t => t.wt > 0).map(t => ({ t, p: pctOf(t) })).filter(r => r.p != null)
     .sort((a, b) => b.p - a.p).slice(0, 5);
+  say("#topH", topClaim(rows[0] && { ticker: rows[0].t.ticker, p: rows[0].p, open: rows[0].t.status === "active" }));
   const max = Math.max(...rows.map(r => Math.abs(r.p)), 1e-9);
   const list = $("#topList");
   list.innerHTML = rows.map(r => `<li>${logoHtml(r.t)}<div class="t-name"><b>${esc(r.t.ticker)}</b><small>${esc(r.t.name || "")}</small>
@@ -151,9 +155,12 @@ function renderBars() {
   const s = raceSummary(race);
   const fin = Object.fromEntries(["fund", "gold", "spx", "tasi"].map(k => [k, amt * (1 + s[k] / 100)]));
   const max = Math.max(1, ...["fund", "gold", "spx", "tasi"].map(k => s[k]));   // bar heights follow the % (a loss stays a sliver)
+  say("#wifH", whatIfClaim(amt, fin.fund, fin.spx, day(race.first)));
+  const order = ["fund", "gold", "spx", "tasi"].sort((a, b) => s[b] - s[a]);   // bars sorted by value, tallest first
   onReveal(box, () => {
     for (const col of box.querySelectorAll(".bar-col")) {
       const k = col.dataset.k;
+      col.style.order = order.indexOf(k);
       col.querySelector(".bar-track i").style.height = Math.max(1.5, s[k] / max * 100).toFixed(2) + "%";   // height, not scale: the hatching keeps its angle
       col.querySelector("[data-v]").classList.toggle("neg", s[k] < 0);
       countTo(col.querySelector("[data-v]"), s[k], pct1, 1800);
@@ -171,6 +178,7 @@ $(".amounts").addEventListener("click", (e) => {
 /* ---------- the record: latest closed calls ---------- */
 function renderRecord() {
   const row = $("#recordRow");
+  say("#recordH", recordClaim(state.trades.filter(t => t.status === "closed" && t.finalPct != null).map(t => ({ ticker: t.ticker, p: t.finalPct }))));
   const closed = state.trades.filter(t => t.status === "closed" && t.finalPct != null)
     .sort((a, b) => (b.closed || "").localeCompare(a.closed || "") || (b.opened || "").localeCompare(a.opened || "")).slice(0, 10);
   const key = state.pot + closed.map(t => t.id + t.finalPct + t.wt).join();
@@ -205,6 +213,7 @@ function renderBook(liveOnly) {
   const box = $("#bookList");
   if (!state.ready) return;
   const active = state.trades.filter(t => t.status === "active");
+  say("#bookH", bookClaim(active.map(t => ({ ticker: t.ticker, p: blendedPct(t, state.quotes[t.ticker]?.c) ?? 0, w: share(t, state.trades) }))));
   if (liveOnly) {
     for (const t of active) {
       const el = box.querySelector(`[data-id="${CSS.escape(t.id)}"]`); if (!el) continue;
@@ -252,7 +261,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startOrbit } = await import("./orbit.js?v=52");
+    const { startOrbit } = await import("./orbit.js?v=53");
     orbit = await startOrbit($("#orbit"), $("#orbitLabels"), renderOrbitCard);
     feedOrbit();
   } catch (err) {
@@ -265,7 +274,9 @@ new IntersectionObserver(async ([e], obs) => {
 // "Our result" = under a year of history, our return so far repeated once a
 // year (the literal pace, annualized, runs into the billions and is shown in
 // the note only); from a full year on, our real CAGR, the same as Analytics.
-const FC_REF = [["spx", "S&amp;P 500", 0.10, 0xc8102e], ["gold", "Gold", 0.08, 0xb07c0a]];
+// The two reference paths: the average of banks' long-term yearly return estimates, read Nov 29, 2026
+// (10 banks for US large caps, 5 for gold; the list is in the owner's handoff notes). Estimates, not results.
+const FC_REF = [["spx", "S&amp;P 500", 0.0695, 0xc8102e], ["gold", "Gold", 0.0404, 0xb07c0a]];
 const fc = { share: 1, years: 5, towers: null };
 function renderForecast() {
   if (!race) return;
@@ -275,6 +286,7 @@ function renderForecast() {
   const grow = (rate, y) => (Math.pow(1 + rate, y) - 1) * 100;   // total growth in %: what each person applies to their own money
   const rows = [["fund", "Our fund", r, 0x0b0b0c], ...FC_REF];
   // the numbers
+  say("#fcH", forecastClaim(r * 100, N, pot, val(r, N)));
   $("#fcN").textContent = N + (N === 1 ? " year" : " years");
   countTo($("#fcValue"), grow(r, N), pctBig, 1600);
   $("#fcRate").textContent = `at ${pct1(r * 100)} a year${fc.share < 1 ? "" : full ? ": our CAGR so far" : ": our result so far, repeated once a year"} · ${shortUsd(pot)} would become ${val(r, N) >= 1e6 ? shortUsd(val(r, N)) : usd0(val(r, N))}`;
@@ -318,7 +330,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=52");
+    const { startTowers } = await import("./bars3d.js?v=53");
     fc.towers = await startTowers($("#fcCanvas"), $("#fcLabels"));
     renderForecast();
   } catch (err) { console.warn("3D forecast unavailable:", err); $("#fcStage").classList.add("fallback"); }
