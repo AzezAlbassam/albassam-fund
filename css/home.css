@@ -141,9 +141,12 @@
 .pos-card .top{display:flex;align-items:center;gap:12px}
 .pos-card .tk{font:600 18px/1 var(--display);letter-spacing:-.02em}
 .pos-card .nm{color:var(--text-muted);font-size:13px;margin-top:4px}
-.pos-card .roi{margin-left:auto;text-align:right}
+.pos-card .roi{margin-left:auto;text-align:right;flex:none}
+.pos-card .top>div:not(.roi){min-width:0}
 .pos-card .roi b{display:block;font:600 24px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.pos-card .roi small{font:500 12px var(--mono);color:var(--text-muted)}
+.pos-card .roi small{font:500 12px var(--mono);color:var(--text-muted);white-space:nowrap}
+.pos-card .sold{margin-top:12px}
+@media (min-width:1200px){.pos-card .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px}.pos-card .roi{display:contents}.pos-card .roi small{grid-column:1/-1;text-align:right}}
 .pos-card dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:18px 0 0}
 .pos-card dt{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
 .pos-card dd{margin:5px 0 0;font:500 14px var(--mono)}

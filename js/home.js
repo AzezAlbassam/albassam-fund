@@ -6,12 +6,12 @@
 // ============================================================
 
 import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, shortUsd,
-         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=49";
-import { live, state } from "./live.js?v=49";
-import { loadRace, raceSummary, cagr } from "./series.js?v=49";
-import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=49";
-import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=49";
-import { watchNews } from "./news.js?v=49";
+         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=50";
+import { live, state } from "./live.js?v=50";
+import { loadRace, raceSummary, cagr } from "./series.js?v=50";
+import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=50";
+import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=50";
+import { watchNews } from "./news.js?v=50";
 
 const $ = (s, r = document) => r.querySelector(s);
 initShell();
@@ -20,7 +20,7 @@ initShell();
 const media = $("#heroMedia");
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=49")
+import("./maze.js?v=50")
   .then(m => m.startMaze($("#maze"), { labelsEl: $("#mzLabels"), cols: phone ? 9 : 16, rows: phone ? 11 : 11, fit: phone ? 1.12 : 1 }))
   .then(mz => { maze = mz; feedMaze(); onHeroScroll(); })
   .catch(err => { console.warn("3D maze unavailable:", err); media.classList.add("fallback"); });
@@ -217,11 +217,13 @@ function renderBook(liveOnly) {
   }
   box.innerHTML = active.length ? active.map(t => {
     const d = derive(t), q = state.quotes[t.ticker], p = blendedPct(t, q?.c);
+    // a part sale is in the % too (as on Portfolio): without it avg cost and now do not give the % shown
+    const sold = d.soldSh > 0 ? `<p class="s-foot sold">Sold ${Math.round(d.soldSh / d.boughtSh * 100)}% of the shares at <b>$${(d.proceeds / d.soldSh).toFixed(2)}</b></p>` : "";
     return `<article class="glass glow pos-card tilt" data-id="${esc(t.id)}" data-reveal>
       <div class="top">${logoHtml(t)}<div><div class="tk">${esc(t.ticker)}</div><div class="nm">${esc(t.name)}</div></div>
         <div class="roi"><b data-f="pct" class="${openClass(p)}">${pct1(p)}</b><small data-f="today">${q?.dp != null ? pct1(q.dp) + " " + sessionWord(q) : ""}</small></div></div>
       <dl><div><dt>Avg cost</dt><dd>$${d.avgCost.toFixed(2)}</dd></div><div><dt>Now</dt><dd data-f="px">${q ? "$" + q.c.toFixed(2) : "…"}</dd></div>
-        <div><dt>Of today's pot</dt><dd>${t.wt > 0 ? +share(t, state.trades).toFixed(2) + "%" : "Unsized"}</dd></div><div><dt>Opened</dt><dd>${day(t.opened)}</dd></div></dl>
+        <div><dt>Of today's pot</dt><dd>${t.wt > 0 ? +share(t, state.trades).toFixed(2) + "%" : "Unsized"}</dd></div><div><dt>Opened</dt><dd>${day(t.opened)}</dd></div></dl>${sold}
     </article>`;
   }).join("") + cashCard(active) : `<div class="glass glow book-empty" data-reveal>
       <div><h3>All cash.</h3><p>Every gain is banked. The next call shows up here the minute it opens.</p></div></div>`;
@@ -249,7 +251,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startOrbit } = await import("./orbit.js?v=49");
+    const { startOrbit } = await import("./orbit.js?v=50");
     orbit = await startOrbit($("#orbit"), $("#orbitLabels"), renderOrbitCard);
     feedOrbit();
   } catch (err) {
@@ -315,7 +317,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=49");
+    const { startTowers } = await import("./bars3d.js?v=50");
     fc.towers = await startTowers($("#fcCanvas"), $("#fcLabels"));
     renderForecast();
   } catch (err) { console.warn("3D forecast unavailable:", err); $("#fcStage").classList.add("fallback"); }
