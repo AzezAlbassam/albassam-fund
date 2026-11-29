@@ -6,9 +6,9 @@
 // Used for a new call and for buying more of an open one.
 // ============================================================
 
-import { state } from "./live.js?v=48";
-import { checkTicker, quotes } from "./prices.js?v=48";
-import { cashPct, parseNum, potK } from "./roi.js?v=48";
+import { state } from "./live.js?v=49";
+import { checkTicker, quotes } from "./prices.js?v=49";
+import { cashPct, parseNum, potK } from "./roi.js?v=49";
 
 const fmt = (v) => +(+v).toFixed(1) + "%";
 

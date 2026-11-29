@@ -19,7 +19,7 @@
   --coral:#0B0B0C; --orange:#0B0B0C; --amber:#0B0B0C; --magenta:#0B0B0C;
   --grad:linear-gradient(#0B0B0C,#0B0B0C);
   --grad-soft:rgba(11,11,12,.04);
-  --fund:#0B0B0C; --gold:#B07C0A; --spx:#8A8A93; --tasi:#1D5FD0; --pearl:#8A8A93;   /* benchmarks: gold golden, TASI blue */
+  --fund:#0B0B0C; --gold:#B07C0A; --spx:#C8102E; --tasi:#1D5FD0; --pearl:#8A8A93;   /* benchmarks: gold golden, S&P 500 red (dotted), TASI blue */
   --pos:#0B0B0C; --jade:#0B0B0C; --loss:#D92D20; --gain:#0E7C47;   /* green: open calls that are up */
   --jade-muted:rgba(11,11,12,.05); --gold-muted:rgba(11,11,12,.05); --gold-hot:#0B0B0C;
   --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.65,0,.35,1); --spring:cubic-bezier(.22,1,.36,1);

@@ -111,7 +111,7 @@
 .hm .spx th::before{border-top:2px dotted var(--spx)}
 .hm .tasi th::before{border-top:2px dashed var(--tasi)}
 .hm tbody th,.hm thead td{position:sticky;left:0;z-index:1;background:var(--panel-solid)}   /* the row names stay put whenever the grid scrolls */
-.nb-table thead th.gold{color:var(--gold)} .nb-table thead th.tasi{color:var(--tasi)}
+.nb-table thead th.gold{color:var(--gold)} .nb-table thead th.spx{color:var(--spx)} .nb-table thead th.tasi{color:var(--tasi)}
 .hm tbody td{min-width:96px;padding:clamp(18px,2.4vw,28px) 16px;border-radius:var(--r);
   background:rgba(11,11,12,var(--a));border:1px solid var(--line);
   font:600 clamp(17px,2vw,26px)/1 var(--display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;

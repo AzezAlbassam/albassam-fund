@@ -6,12 +6,12 @@
 // ============================================================
 
 import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, shortUsd,
-         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=48";
-import { live, state } from "./live.js?v=48";
-import { loadRace, raceSummary, cagr } from "./series.js?v=48";
-import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=48";
-import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=48";
-import { watchNews } from "./news.js?v=48";
+         day, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=49";
+import { live, state } from "./live.js?v=49";
+import { loadRace, raceSummary, cagr } from "./series.js?v=49";
+import { raceChart, bindRaceControls, viewValues } from "./chart.js?v=49";
+import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=49";
+import { watchNews } from "./news.js?v=49";
 
 const $ = (s, r = document) => r.querySelector(s);
 initShell();
@@ -20,7 +20,7 @@ initShell();
 const media = $("#heroMedia");
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=48")
+import("./maze.js?v=49")
   .then(m => m.startMaze($("#maze"), { labelsEl: $("#mzLabels"), cols: phone ? 9 : 16, rows: phone ? 11 : 11, fit: phone ? 1.12 : 1 }))
   .then(mz => { maze = mz; feedMaze(); onHeroScroll(); })
   .catch(err => { console.warn("3D maze unavailable:", err); media.classList.add("fallback"); });
@@ -249,7 +249,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startOrbit } = await import("./orbit.js?v=48");
+    const { startOrbit } = await import("./orbit.js?v=49");
     orbit = await startOrbit($("#orbit"), $("#orbitLabels"), renderOrbitCard);
     feedOrbit();
   } catch (err) {
@@ -262,7 +262,7 @@ new IntersectionObserver(async ([e], obs) => {
 // "Our result" = under a year of history, our return so far repeated once a
 // year (the literal pace, annualized, runs into the billions and is shown in
 // the note only); from a full year on, our real CAGR, the same as Analytics.
-const FC_REF = [["spx", "S&amp;P 500", 0.10, 0xa1a1aa], ["gold", "Gold", 0.08, 0xb07c0a]];
+const FC_REF = [["spx", "S&amp;P 500", 0.10, 0xc8102e], ["gold", "Gold", 0.08, 0xb07c0a]];
 const fc = { share: 1, years: 5, towers: null };
 function renderForecast() {
   if (!race) return;
@@ -315,7 +315,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=48");
+    const { startTowers } = await import("./bars3d.js?v=49");
     fc.towers = await startTowers($("#fcCanvas"), $("#fcLabels"));
     renderForecast();
   } catch (err) { console.warn("3D forecast unavailable:", err); $("#fcStage").classList.add("fallback"); }

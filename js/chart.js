@@ -10,7 +10,7 @@
 //   c.view({ bench: "gold"|"spx"|"both", range: "1M"|"3M"|"ALL", unit: "pct"|"usd" });
 // ============================================================
 
-import { onReveal, observeReveals, reducedMotion, day, shortUsd } from "./shell.js?v=48";
+import { onReveal, observeReveals, reducedMotion, day, shortUsd } from "./shell.js?v=49";
 
 const NS = "http://www.w3.org/2000/svg";
 const RANGES = { "1M": 22, "3M": 64 };
@@ -25,7 +25,7 @@ export function viewValues(race, { range = "ALL", unit = "pct" } = {}) {
 }
 export const BENCH = ["gold", "spx", "tasi"];   // "both" in a view means all of them
 const NAMES = { fund: "Our fund", gold: "Gold", spx: "S&P 500", tasi: "TASI" };
-const HEX = { fund: "#0B0B0C", gold: "#B07C0A", spx: "#8A8A93", tasi: "#1D5FD0" };   // site.css tokens; CSS overrides the dots' fill/stroke
+const HEX = { fund: "#0B0B0C", gold: "#B07C0A", spx: "#C8102E", tasi: "#1D5FD0" };   // site.css tokens; CSS overrides the dots' fill/stroke
 const CLS = { fund: "fund", gold: "gold", spx: "spx", tasi: "tasi" };
 
 export function raceChart(el) {

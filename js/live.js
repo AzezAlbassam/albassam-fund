@@ -4,10 +4,10 @@
 //   live(what => render(state))   what: "trades" | "settings" | "quotes"
 // ============================================================
 
-import { initStore } from "./store.js?v=48";
-import { loadSplits, splitAdjust } from "./roi.js?v=48";
-import { startPrices, watchTickers, quotes } from "./prices.js?v=48";
-import { DEMO } from "./config.js?v=48";
+import { initStore } from "./store.js?v=49";
+import { loadSplits, splitAdjust } from "./roi.js?v=49";
+import { startPrices, watchTickers, quotes } from "./prices.js?v=49";
+import { DEMO } from "./config.js?v=49";
 
 export const state = { trades: [], pot: 100000, quotes, ready: false, cached: false };
 
