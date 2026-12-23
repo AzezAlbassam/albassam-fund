@@ -6,13 +6,13 @@
 // account, and Firestore rules still check every write.
 // ============================================================
 
-import { addPick, addWt, cashProblem, kNow, newPick, unreadable } from "./cashpick.js?v=53";
-import { firebaseConfig, OWNER_EMAIL } from "./config.js?v=53";
-import { store } from "./store.js?v=53";
-import { state } from "./live.js?v=53";
-import { checkTicker, fetchProfile } from "./prices.js?v=53";
-import { today, derive, lastAdd, cashPct, parseNum, share, withK } from "./roi.js?v=53";
-import { day, esc } from "./shell.js?v=53";
+import { addPick, addWt, cashProblem, kNow, newPick, unreadable } from "./cashpick.js?v=54";
+import { firebaseConfig, OWNER_EMAIL } from "./config.js?v=54";
+import { store, sellOut } from "./store.js?v=54";
+import { state } from "./live.js?v=54";
+import { checkTicker, fetchProfile } from "./prices.js?v=54";
+import { today, derive, lastAdd, cashPct, parseNum, share, withK } from "./roi.js?v=54";
+import { day, esc, pct1 } from "./shell.js?v=54";
 
 // Self-repair on the owner's signed-in visit, once the live record is in.
 // Both steps write nothing once done:
@@ -35,6 +35,14 @@ export async function healRecord() {
       if (!t.name) { const p = await fetchProfile(t.ticker); if (p.name) await store.setProfile(t.id, { name: p.name, logo: p.logo || t.logo || "" }); }
     } catch (e) { console.warn("record check:", t.ticker, e); }
   }
+}
+
+// The picture of a call that just closed, for the group. The sale is saved
+// by then, so a card that fails to load is only logged.
+export async function closedCard(id) {
+  const t = state.trades.find(x => x.id === id);
+  if (t?.status !== "closed") return;
+  try { await (await import("./card.js?v=54")).shareCall(t); } catch (e) { console.error("share card failed:", e); }
 }
 
 export async function startOwner() {
@@ -78,13 +86,30 @@ function mountRowTools() {
           `<p class="os-more" style="text-align:left">${t.status === "closed" ? "The locked result is worked out again." : "Taken off the profit when the call closes. A loss has nothing to purify."}</p>`
         : `<div class="os-row">${field("Shares", "sh", "e.g. 50")}${field("Price $", "px", "e.g. 140", state.quotes[t.ticker]?.c?.toFixed(2) ?? "")}</div>
            ${sized ? field("Adds % of pot", "wt", "e.g. 5") : ""}
+           ${act === "sell" ? `<button type="button" class="own-btn os-all">Sell all ${+derive(t).heldSh.toFixed(4)} shares</button>` : ""}
            <label class="os-f"><span>Date</span><input name="d" type="date" min="${esc(t.opened)}" max="${today()}" value="${today()}"></label>`}
+      ${act === "sell" ? `<p class="os-undo os-out" role="status" hidden></p>` : ""}
       <p class="os-msg" role="status"></p>
       <button class="btn os-go" type="submit">${act === "undo" ? "Undo this buy" : "Save"}</button></form>`;
     const f = dlg.querySelector("form"), msg = dlg.querySelector(".os-msg");
     const say = (txt, err) => { msg.textContent = txt; msg.className = "os-msg " + (err ? "err" : "ok"); };
     dlg.querySelector(".os-x").addEventListener("click", () => dlg.close());
     if (sized) addPick(t, f.sh, f.px, f.wt);
+    const now = () => state.trades.find(x => x.id === t.id) || t;   // the call as it stands, not as it was when the sheet opened
+    if (act === "sell") {
+      // selling everything closes the call: say the result before it is saved, worked out by the same code that saves it
+      const out = dlg.querySelector(".os-out"), go = dlg.querySelector(".os-go");
+      const preview = () => {
+        const cur = now(), sh = parseNum(f.sh.value), px = parseNum(f.px.value), all = sh > 0 && Math.abs(sh - derive(cur).heldSh) <= 1e-6;
+        let r = null;
+        if (all && px > 0) try { r = sellOut(cur, { t: "sell", sh, px, d: today() }); } catch (e) { /* submit says why */ }
+        out.hidden = !r;
+        if (r) out.innerHTML = `Sells every share at <b>$${px.toFixed(2)}</b> and closes ${esc(cur.ticker)} at <b>${pct1(r.finalPct)}</b>${r.finalPct !== r.grossPct ? ` after ${+cur.pur}% purification` : ""}.`;
+        go.textContent = all ? "Sell all and get the card" : "Save";
+      };
+      dlg.querySelector(".os-all").addEventListener("click", () => { f.sh.value = String(derive(now()).heldSh); preview(); });
+      f.addEventListener("input", preview);
+    }
     f.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const go = f.querySelector(".os-go"); go.disabled = true;
@@ -96,20 +121,21 @@ function mountRowTools() {
           const v = parseNum(f.pur.value);
           await store.setPur(t.id, v > 0 ? Math.min(100, v) : null);
         } else {
-          const sh = parseNum(f.sh.value), px = parseNum(f.px.value), d = f.d.value || today(), held = derive(t).heldSh;
+          const sh = parseNum(f.sh.value), px = parseNum(f.px.value), d = f.d.value || today(), held = derive(now()).heldSh;
           if (!(sh > 0)) return say("Enter how many shares.", true);
           if (!(px > 0)) return say("Enter the price.", true);
           if (d < t.opened || d > today()) return say(`Pick a date from ${day(t.opened)} to today.`, true);
           if (act === "sell" && sh > held + 1e-9) return say(`You hold ${+held.toFixed(4)} shares.`, true);
-          all = act === "sell" && sh >= held - 1e-9;   // nothing left: the call ends on this sale
+          all = act === "sell" && sh >= held - 1e-6;   // nothing left: the call ends on this sale
+          if (all) await store.sellAll(t.id, { t: "sell", sh, px, d, asOf: today() });
           const add = act === "buy" ? addWt(t, sh, px) : null;
           if (add && cashProblem(add)) return say(cashProblem(add), true);
-          await store.addTxn(t.id, { t: act, sh, px, d, asOf: today(), ...(add && { wt: +add.toFixed(4), cash: +cashPct(state.trades).toFixed(4), k: kNow() }) }, add ? +(t.wt + add).toFixed(2) : null);
-          if (all) await store.close(t.id, px, d);   // the rest is valued at this price, so the locked result equals the sells
+          if (!all) await store.addTxn(t.id, { t: act, sh, px, d, asOf: today(), ...(add && { wt: +add.toFixed(4), cash: +cashPct(state.trades).toFixed(4), k: kNow() }) }, add ? +(t.wt + add).toFixed(2) : null);
         }
         ok = true;
         say(act === "undo" ? "Buy taken back." : all ? `Sold everything. ${t.ticker} is closed.` : "Saved.");
-        setTimeout(() => dlg.close(), 700);
+        if (all) { dlg.close(); closedCard(t.id); }   // straight to the picture for the group
+        else setTimeout(() => dlg.close(), 700);
       } catch (err) { console.error(err); say(err.message || "Could not save. Try again.", true); }
       finally { if (!ok) go.disabled = false; }
     });

@@ -209,10 +209,25 @@ export const bankedPct = (trades) => trades.reduce((s, t) =>
 // Today's pot over the start (1.585 = $158,500 on $100K).
 export const potK = (trades) => 1 + bankedPct(trades) / 100;
 
+// A closed call that sold and bought again with the same money has buys that
+// add up past the whole pot (NBIS: 129.7%). No call is ever more than 100% of
+// it, so its size is the most it held at once, at cost.
+// ponytail: only past 100%; a smaller one that rebought keeps its recorded size
+export const atPeak = (t) => t.status === "closed" && t.wt > 100;
+function peakShare(t, trades) {
+  const cap = sizePts(t, trades), all = derive(t).costBasis;
+  let sh = 0, cost = 0, top = 0;
+  for (const x of t.txns || []) {
+    if (x.t === "buy") { sh += x.sh; cost += x.sh * x.px; top = Math.max(top, cost / kOf(x, trades)); }
+    else if (sh > 0) { cost -= cost * Math.min(1, x.sh / sh); sh = Math.max(0, sh - x.sh); }
+  }
+  return all > 0 ? +Math.min(100, (top * cap) / all).toFixed(4) : 100;
+}
+
 // "% of pot" as it stands: an open call's share of TODAY's pot (the shares it
 // still holds, at cost), a closed call's share of the pot it was sized on.
 // The cash bar, the size labels and "on the pot" use it.
-export const share = (t, trades) => (!(t.wt > 0) ? 0 : t.status === "closed" ? +t.wt : +(book(t, trades).held / potK(trades)).toFixed(4));
+export const share = (t, trades) => (!(t.wt > 0) ? 0 : t.status === "closed" ? (atPeak(t) ? peakShare(t, trades) : +t.wt) : +(book(t, trades).held / potK(trades)).toFixed(4));
 
 // What a call adds to the fund's total, in points of the start: a closed call
 // its size x final %, an open call what its sales banked plus what the shares

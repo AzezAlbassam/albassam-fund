@@ -19,8 +19,8 @@
 //   createdAt server timestamp      (ordering)
 // ============================================================
 
-import { DEMO, firebaseConfig } from "./config.js?v=53";
-import { blendedPct, derive, exitPx, lastAdd, loadSplits, sizePts, splitAdjust, today } from "./roi.js?v=53";
+import { DEMO, firebaseConfig } from "./config.js?v=54";
+import { blendedPct, derive, exitPx, lastAdd, loadSplits, sizePts, splitAdjust, today } from "./roi.js?v=54";
 
 const SYNCING = "Still syncing with the fund record. Try again in a moment.";
 
@@ -32,6 +32,17 @@ const samePx = (a, b) => Math.abs(a - b) < 0.005;
 // closes, so the locked result is the profit minus that share. A loss
 // has nothing to purify.
 export const purified = (g, pur) => (g != null && g > 0 && pur > 0 ? g * (1 - Math.min(pur, 100) / 100) : g);
+// Selling every share ends the call: the sale, the close and the locked result
+// are ONE write, so a dropped connection can never leave an open call with no
+// shares. Refuses a sale that does not match what the record holds now.
+export function sellOut(t, txn) {
+  if (t.status !== "active") throw new Error(`${t.ticker} is already closed.`);
+  if (!(txn.sh > 0) || Math.abs(derive(t).heldSh - txn.sh) > 1e-6) throw new Error(`The shares of ${t.ticker} changed. Open Sell again.`);
+  const last = (t.txns || []).reduce((m, x) => (x.d > m ? x.d : m), t.opened || "");
+  if (txn.d < last) throw new Error(`The sale can't be before the last trade (${last}).`);
+  const txns = [...t.txns, txn], g = blendedPct({ ...t, txns }, txn.px);
+  return { txns, status: "closed", closed: txn.d, closePx: txn.px, grossPct: g, finalPct: purified(g, t.pur) };
+}
 // A Fix that folds every buy into one keeps the pot they were sized on (their average k).
 const keepK = (t, all) => { const k = t.wt > 0 ? +(sizePts(t, all) / t.wt).toFixed(6) : 0; return k > 0 ? { k } : {}; };
 // Reopening a call whose last sell emptied it (the sale closed it): that
@@ -59,6 +70,7 @@ export const store = {
   editActive: (id, data) => impl.editActive(id, data),
   editClosed: (id, data) => impl.editClosed(id, data),
   addTxn: (id, txn, wt) => impl.addTxn(id, txn, wt),
+  sellAll: (id, txn) => impl.sellAll(id, txn),   // every share: the call closes with it
   undoBuy: (id) => impl.undoBuy(id),
   close: (id, closePx, d) => impl.close(id, closePx, d),   // d: the day it closed (default today)
   reopen: (id) => impl.reopen(id),
@@ -129,6 +141,10 @@ async function firestoreStore() {
     async addTxn(id, txn, wt) {   // wt: the call's new "% of pot" after a buy
       const t = find(id); if (!t) throw new Error(SYNCING);
       await fs.updateDoc(fs.doc(db, "trades", id), { txns: [...(t.txns || []), txn], ...(wt > 0 && { wt }) });
+    },
+    async sellAll(id, txn) {
+      const t = find(id); if (!t) throw new Error(SYNCING);
+      await fs.updateDoc(fs.doc(db, "trades", id), sellOut(t, txn));
     },
     // Take the latest buy back: it leaves the list and its size returns to cash.
     async undoBuy(id) {
@@ -247,6 +263,10 @@ function demoStore() {
     async addTxn(id, txn, wt) {   // wt: the call's new "% of pot" after a buy
       const t = trades.find(x => x.id === id); if (!t) return;
       t.txns = [...t.txns, txn]; if (wt > 0) t.wt = wt; emit();
+    },
+    async sellAll(id, txn) {
+      const i = trades.findIndex(x => x.id === id); if (i < 0) return;
+      trades[i] = { ...trades[i], ...sellOut(trades[i], txn) }; emit();   // a new object, as the live feed gives
     },
     async undoBuy(id) {
       const t = trades.find(x => x.id === id), u = t && lastAdd(t); if (!u) return;

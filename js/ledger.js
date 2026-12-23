@@ -5,11 +5,11 @@
 // so expanded rows, sparklines and reveals survive every change.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, countTo, roll, usd0, usd2, pct1, onPot, day, daysBetween, esc, logoHtml } from "./shell.js?v=53";
-import { live, state } from "./live.js?v=53";
-import { derive, blendedPct, today, exitPx, lastAdd, cashPct, share, bankedPct, sizePts, contribPts } from "./roi.js?v=53";
-import { potUsd } from "./cashpick.js?v=53";
-import { history } from "./history.js?v=53";
+import { initShell, observeReveals, onReveal, countTo, roll, usd0, usd2, pct1, onPot, day, daysBetween, esc, logoHtml } from "./shell.js?v=54";
+import { live, state } from "./live.js?v=54";
+import { derive, blendedPct, today, exitPx, lastAdd, cashPct, share, bankedPct, sizePts, contribPts, atPeak } from "./roi.js?v=54";
+import { potUsd } from "./cashpick.js?v=54";
+import { history } from "./history.js?v=54";
 
 initShell();
 
@@ -21,7 +21,7 @@ document.querySelectorAll(".lhead h1 .w").forEach(w => {
   w.innerHTML = [...w.textContent].map(ch => `<span class="ch" style="--i:${ci++}">${esc(ch)}</span>`).join("");
 });
 // the header: a calm line maze, no path through it
-import("./maze.js?v=53")
+import("./maze.js?v=54")
   .then(m => m.startMaze($("#lmaze"), { cols: 12, rows: 9, seed: 20260815, spin: 0.035, path: false,
     box: m.freeBox($("#lmaze"), $(".lhead .kicker"), document.querySelectorAll(".lhead h1 .w"), { bottom: 110 }) }))   // 110: the tiles overlap the header
   .catch(err => console.warn("3D maze unavailable:", err));
@@ -82,7 +82,7 @@ function potHtml(t, p) {
   const v = potPts(t, p);
   // a closed loss had no profit to purify: no note
   const pur = t.pur > 0 && (isOpen(t) || (t.grossPct ?? t.finalPct) > 0) ? `<span class="sz">${isOpen(t) ? `${+t.pur}% purification at close` : `after ${+t.pur}% purification`}</span>` : "";
-  return `<span class="sz">${+sz(t).toFixed(1)}% of ${isOpen(t) ? "today's pot" : "pot"}</span>` + pur +
+  return `<span class="sz">${+sz(t).toFixed(1)}% of ${isOpen(t) ? "today's pot" : atPeak(t) ? "pot at its peak" : "pot"}</span>` + pur +
     // red only for what prints as a loss (-0.1% or worse)
     (v == null ? "" : `<span class="money ${v <= -0.005 ? "loss" : isOpen(t) && v >= 0.005 ? "gain" : "pos"}"><b>${onPot(v)}</b> on the fund</span>`);
 }
@@ -266,7 +266,7 @@ list.addEventListener("click", (e) => {
   const s = e.target.closest("[data-share]");
   if (s) {   // the manager's picture of this call for WhatsApp
     const t = byId.get(s.dataset.share);
-    if (t) import("./card.js?v=53").then(m => m.shareCall(t)).catch(err => console.error("share card failed:", err));
+    if (t) import("./card.js?v=54").then(m => m.shareCall(t)).catch(err => console.error("share card failed:", err));
     return;
   }
   const b = e.target.closest(".call-head");

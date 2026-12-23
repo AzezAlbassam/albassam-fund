@@ -6,13 +6,13 @@
 // ============================================================
 
 import { initShell, observeReveals, onReveal, roll, countTo, reducedMotion, usd0, pct1, pctBig, shortUsd,
-         day, dayYear, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=53";
-import { live, state } from "./live.js?v=53";
-import { loadRace, raceSummary, cagr } from "./series.js?v=53";
-import { raceChart, bindRaceControls, viewValues, chartClaim } from "./chart.js?v=53";
-import { scoreClaim, topClaim, orbitClaim, whatIfClaim, forecastClaim, recordClaim, bookClaim } from "./claims.js?v=53";
-import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=53";
-import { watchNews } from "./news.js?v=53";
+         day, dayYear, esc, pctClass, openClass, onPot, logoHtml, daysBetween, sessionWord } from "./shell.js?v=54";
+import { live, state } from "./live.js?v=54";
+import { loadRace, raceSummary, cagr } from "./series.js?v=54";
+import { raceChart, bindRaceControls, viewValues, chartClaim } from "./chart.js?v=54";
+import { scoreClaim, topClaim, orbitClaim, whatIfClaim, forecastClaim, recordClaim, bookClaim } from "./claims.js?v=54";
+import { simulate, statPct, derive, blendedPct, cashPct, share, potK, contribPts } from "./roi.js?v=54";
+import { watchNews } from "./news.js?v=54";
 
 const $ = (s, r = document) => r.querySelector(s);
 // a chart's title is its claim: one sentence from the data, rewritten on every refresh (claims.js)
@@ -23,7 +23,7 @@ initShell();
 const media = $("#heroMedia");
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=53")
+import("./maze.js?v=54")
   .then(m => m.startMaze($("#maze"), { labelsEl: $("#mzLabels"), cols: phone ? 9 : 16, rows: 11,
     box: m.freeBox($("#maze"), $(".live-chip"), document.querySelectorAll(".live-chip, .hero-title .hl"), { bottom: 80 }) }))   // 80: the ticker
   .then(mz => { maze = mz; feedMaze(); onHeroScroll(); })
@@ -189,7 +189,7 @@ function renderRecord() {
     return `<li class="call-card tilt">
       <div class="cc-top">${logoHtml(t)}<div><b>${esc(t.ticker)}</b><small>${esc(t.name || "")}</small></div></div>
       <p class="cc-pct ${pctClass(t.finalPct)}">${pct1(t.finalPct)}</p>
-      <p class="cc-meta">${day(t.opened)} → ${day(t.closed)}${t.wt > 0 ? " · " + +(+t.wt).toFixed(1) + "% of pot" : ""}</p>
+      <p class="cc-meta">${day(t.opened)} → ${day(t.closed)}${t.wt > 0 ? " · " + +share(t, state.trades).toFixed(1) + "% of pot" : ""}</p>
       <p class="cc-gain ${pctClass(contribPts(t, state.trades))}">${t.wt > 0 ? onPot(contribPts(t, state.trades)) + " on the fund" : "Unsized"}</p></li>`;
   }).join("") || `<li class="muted">Closed calls land here with their result locked in.</li>`;
   row.setAttribute("data-stagger", "");
@@ -261,7 +261,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startOrbit } = await import("./orbit.js?v=53");
+    const { startOrbit } = await import("./orbit.js?v=54");
     orbit = await startOrbit($("#orbit"), $("#orbitLabels"), renderOrbitCard);
     feedOrbit();
   } catch (err) {
@@ -330,7 +330,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=53");
+    const { startTowers } = await import("./bars3d.js?v=54");
     fc.towers = await startTowers($("#fcCanvas"), $("#fcLabels"));
     renderForecast();
   } catch (err) { console.warn("3D forecast unavailable:", err); $("#fcStage").classList.add("fallback"); }

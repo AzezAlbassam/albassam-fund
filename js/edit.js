@@ -7,15 +7,15 @@
 // Firestore rules enforce owner-only writes server-side too.
 // ============================================================
 
-import { DEMO, firebaseConfig, OWNER_EMAIL } from "./config.js?v=53";
-import { store, purified } from "./store.js?v=53";
-import { addPick, addWt, cashProblem, kNow, newPick, potUsd, unreadable } from "./cashpick.js?v=53";
-import { healRecord } from "./owner.js?v=53";
-import { live, state } from "./live.js?v=53";
-import { quotes, fetchProfile, checkTicker } from "./prices.js?v=53";
-import { watchNews } from "./news.js?v=53";
-import { derive, blendedPct, simulate, computeStats, fmtPct, today, exitPx, cashPct, lastAdd, parseNum, share, contribPts } from "./roi.js?v=53";
-import { initShell, observeReveals, roll, countTo, esc, logoHtml, pctClass, usd0, usd2, pct1, shortUsd, day, dayYear, daysBetween, sessionWord } from "./shell.js?v=53";
+import { DEMO, firebaseConfig, OWNER_EMAIL } from "./config.js?v=54";
+import { store, purified } from "./store.js?v=54";
+import { addPick, addWt, cashProblem, kNow, newPick, potUsd, unreadable } from "./cashpick.js?v=54";
+import { closedCard, healRecord } from "./owner.js?v=54";
+import { live, state } from "./live.js?v=54";
+import { quotes, fetchProfile, checkTicker } from "./prices.js?v=54";
+import { watchNews } from "./news.js?v=54";
+import { derive, blendedPct, simulate, computeStats, fmtPct, today, exitPx, cashPct, lastAdd, parseNum, share, contribPts } from "./roi.js?v=54";
+import { initShell, observeReveals, roll, countTo, esc, logoHtml, pctClass, usd0, usd2, pct1, shortUsd, day, dayYear, daysBetween, sessionWord } from "./shell.js?v=54";
 
 const $ = (s, r = document) => r.querySelector(s);
 const WAIT = "…";
@@ -131,7 +131,7 @@ function rowHtml(t, i) {
         <p><span>Bought ${money(d.avgCost)} → Sold ${money(sellPx)}</span></p>
         ${t.pur > 0 && t.grossPct > 0 ? `<p><span class="muted">${pct1(t.grossPct)} before ${esc(t.pur)}% purification</span></p>` : ""}
         <p>${t.wt > 0 && p != null
-          ? `<span>${esc(t.wt)}% of pot</span><span data-onpot="${contribPts(t, state.trades) ?? 0}"></span>`
+          ? `<span>${+share(t, state.trades).toFixed(2)}% of pot</span><span data-onpot="${contribPts(t, state.trades) ?? 0}"></span>`
           : `<span class="muted">No pot size yet</span>`}</p>
       </div>
       ${writable() ? `<div class="crow-acts" role="group" aria-label="Actions for ${tk}">
@@ -296,18 +296,19 @@ function openInlineForm(holder, t, act) {
     if (act === "close") {
       await store.close(t.id, px);
       toast(`${t.ticker} closed at ${usd2(px)}. ROI locked in.`);
-      return;
+      return void closedCard(t.id);
     }
     const n = parseNum(val(box, "sh"));
     if (!(n > 0)) return fail("Enter a number of shares.");
     if (act === "sell" && n > d.heldSh + 1e-9) return fail(`You only hold ${sh(d.heldSh)} shares of ${t.ticker}.`);
     const add = act === "buy" ? addWt(t, n, px) : null;
     if (add && cashProblem(add)) return fail(cashProblem(add));
-    await store.addTxn(t.id, { t: act, sh: n, px, d: today(), asOf: today(), ...(add && { wt: +add.toFixed(4), cash: +cashPct(state.trades).toFixed(4), k: kNow() }) }, add ? +(t.wt + add).toFixed(2) : null);
-    if (act === "sell" && n >= d.heldSh - 1e-9) {   // nothing left: the call ends on this sale (d = before it)
-      await store.close(t.id, px);
-      return void toast(`${t.ticker}: sold all ${sh(n)} @ ${usd2(px)}. Call closed, result locked in.`);
+    if (act === "sell" && n >= d.heldSh - 1e-6) {   // nothing left: the call ends on this sale
+      await store.sellAll(t.id, { t: "sell", sh: n, px, d: today(), asOf: today() });
+      toast(`${t.ticker}: sold all ${sh(n)} @ ${usd2(px)}. Call closed, result locked in.`);
+      return void closedCard(t.id);
     }
+    await store.addTxn(t.id, { t: act, sh: n, px, d: today(), asOf: today(), ...(add && { wt: +add.toFixed(4), cash: +cashPct(state.trades).toFixed(4), k: kNow() }) }, add ? +(t.wt + add).toFixed(2) : null);
     toast(`${t.ticker}: ${act === "buy" ? "bought" : "sold"} ${sh(n)} @ ${usd2(px)}.`);
   }, holder.querySelector(`[data-act="${act}"]`));
 }
@@ -396,7 +397,7 @@ document.addEventListener("click", async (e) => {
   if (!t) return;
   const act = btn.dataset.act;
   try {
-    if (act === "share") return void (await import("./card.js?v=53")).shareCall(t);
+    if (act === "share") return void (await import("./card.js?v=54")).shareCall(t);
     if (act === "del" || act === "reopen" || act === "undo") {
       // two-step: the first click arms the button, a second one at least
       // half a second later confirms (a double-click can never do both)

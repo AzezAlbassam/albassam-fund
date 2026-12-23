@@ -11,10 +11,10 @@
 // Percent first; the stock's own price is the only dollar figure.
 // ============================================================
 
-import { state } from "./live.js?v=53";
-import { blendedPct, cashUsed, derive, exitPx, share, simulate, today } from "./roi.js?v=53";
-import { history } from "./history.js?v=53";
-import { pct1, usd2, day, dayYear, daysBetween, openClass } from "./shell.js?v=53";
+import { state } from "./live.js?v=54";
+import { afterClose, atPeak, blendedPct, cashUsed, contribPts, derive, share, simulate, today } from "./roi.js?v=54";
+import { history } from "./history.js?v=54";
+import { pct1, usd2, day, dayYear, daysBetween, onPot, openClass } from "./shell.js?v=54";
 
 const W = 1080, H = 1350;
 const GAIN = "#0E7C47", INK = "#0B0B0C", PAPER = "#FFFFFF", CANVAS = "#DEDDD6", MUTED = "#585861", LOSS = "#D92D20", HAIR = "rgba(11,11,12,.16)";
@@ -60,7 +60,7 @@ export function cardFacts(t, quotes = state.quotes, on = today(), add = false) {
     };
   }
   const kind = !open ? "closed" : held <= 1 ? "new" : "open";
-  const d = derive(t), sell = open ? null : exitPx(t);
+  const d = derive(t), added = open ? null : contribPts(t, state.trades);   // the same "on the fund" figure as Portfolio
   const w = share(t, state.trades), size = w > 0 ? +w.toFixed(1) + "%" : null;   // open: its share of today's pot
   return {
     kind, pct, held, end,
@@ -73,9 +73,9 @@ export function cardFacts(t, quotes = state.quotes, on = today(), add = false) {
     note: [kind === "new" && usedLine(cashUsed(state.trades, t, t.txns?.[0]), false),
       t.pur > 0 && (open ? `${+t.pur}% purification at close` : (t.grossPct ?? t.finalPct) > 0 && `after ${+t.pur}% purification`)].filter(Boolean).join("  ·  "),
     stats: [
-      kind === "new" ? ["OPENED", day(t.opened)] : ["SHARE OF POT", size ?? "Unsized"],
+      kind === "new" ? ["OPENED", day(t.opened)] : [atPeak(t) ? "PEAK SHARE OF POT" : "SHARE OF POT", size ?? "Unsized"],
       open ? ["BOUGHT AT", d.avgCost > 0 ? usd2(d.avgCost) : "…"]
-        : ["ADDED TO THE POT", w > 0 && pct != null ? pct1((w * pct) / 100) : sell != null ? usd2(sell) : "…"],
+        : ["ON THE FUND", added != null ? onPot(added) : "Unsized"],
     ],
   };
 }
@@ -99,6 +99,8 @@ async function holdLine(t, f) {
   h.dates.forEach((d, i) => { if (d >= t.opened && d <= f.end && h.closes[i] != null) { pts.push(h.closes[i]); ds.push(d); } });
   const live = isOpen(t) && state.quotes[t.ticker]?.c;
   if (live && h.dates.at(-1) !== f.end) { pts.push(live); ds.push(f.end); }
+  // closed today: that day has no close yet, so the line ends at the price it was sold at
+  if (!isOpen(t) && t.closePx > 0 && ds.length && ds.at(-1) < f.end) { pts.push(t.closePx / afterClose(t)); ds.push(f.end); }
   return { pts, ds };
 }
 
@@ -173,12 +175,13 @@ export async function drawCard(t, add = false) {
   do { c.font = `500 ${ns}px ${SANS}`; c.letterSpacing = "0px"; } while (c.measureText(f.note).width > CW - 112 && --ns > 18);
   if (f.note) text(f.note, L, 596 + size * 0.86 + 56, c.font, INK);
 
-  // the hold, drawn: a dashed line at the entry price, then every close
+  // the hold, drawn: a dashed line at the average price paid, then every close (so a loss ends under it)
   const gx0 = L, gx1 = R, gy0 = 916, gy1 = 1044;
   if (pts.length >= 2) {
-    const lo = Math.min(...pts), k = Math.max(...pts) - lo || 1;
-    const xy = pts.map((v, i) => [gx0 + (i * (gx1 - gx0)) / (pts.length - 1), gy1 - ((v - lo) / k) * (gy1 - gy0)]);
-    line(gx0, xy[0][1], gx1, xy[0][1], 2, MUTED, [4, 10]);
+    const avg = derive(t).avgCost / afterClose(t) || pts[0];
+    const lo = Math.min(avg, ...pts), k = Math.max(avg, ...pts) - lo || 1, yOf = (v) => gy1 - ((v - lo) / k) * (gy1 - gy0);
+    const xy = pts.map((v, i) => [gx0 + (i * (gx1 - gx0)) / (pts.length - 1), yOf(v)]);
+    line(gx0, yOf(avg), gx1, yOf(avg), 2, MUTED, [4, 10]);
     c.beginPath(); c.lineWidth = 7; c.lineJoin = c.lineCap = "round"; c.strokeStyle = tone;
     xy.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke();
     const [ex, ey] = xy.at(-1);
@@ -186,14 +189,31 @@ export async function drawCard(t, add = false) {
     c.fillStyle = f.loss ? "rgba(217,45,32,.18)" : f.gain ? "rgba(14,124,71,.18)" : "rgba(11,11,12,.12)"; c.beginPath(); c.arc(ex, ey, 30, 0, 7); c.fill();
     c.fillStyle = tone; c.beginPath(); c.arc(ex, ey, 13, 0, 7); c.fill();
     // marks go on top: a buy or sell on the first or latest day sits on the start or end dot
-    marks(t).forEach(([d, label], n) => {
+    // Every mark gets its dot. Its label takes the side the line crosses least,
+    // and is left out where it would sit on another one or on the line; the newest go first.
+    const boxes = [], at = marks(t).map(([d, label]) => {
       let i = ds.findIndex(v => v >= d); if (i < 0) i = ds.length - 1;
-      // an end point has one segment: its label goes on the other side; elsewhere above unless the point is at the top
-      const nb = i === 0 ? xy[1] : i === xy.length - 1 ? xy[i - 1] : null;
-      const [x, y] = xy[i], up = nb ? nb[1] >= y : y - gy0 > 44 || n % 2;
-      c.fillStyle = GAIN; c.strokeStyle = PAPER; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); c.stroke();
-      text(label, Math.min(Math.max(x, gx0 + 50), gx1 - 50), up ? y - 28 : Math.min(y + 46, 1084), `600 19px ${MONO}`, GAIN, "center", "2px");
+      return [...xy[i], label];
     });
+    for (const [x, y] of at) { c.fillStyle = GAIN; c.strokeStyle = PAPER; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); c.stroke(); }
+    c.font = `600 19px ${MONO}`; c.letterSpacing = "2px";
+    for (const [x, y, label] of at.reverse()) {
+      const w = c.measureText(label).width / 2 + 6, cx = Math.min(Math.max(x, gx0 + w), gx1 - w);
+      const spot = [y - 28, Math.min(y + 46, 1084)].map(ty => {
+        const [x0, x1, y0, y1] = [cx - w, cx + w, ty - 18, ty + 5];
+        let hits = 0;
+        for (let i = 1; i < xy.length; i++) for (let q = 0; q <= 1; q += 0.1) {
+          const lx = xy[i - 1][0] + (xy[i][0] - xy[i - 1][0]) * q, ly = xy[i - 1][1] + (xy[i][1] - xy[i - 1][1]) * q;
+          if (lx > x0 && lx < x1 && ly > y0 - 4 && ly < y1 + 4) hits++;
+        }
+        const taken = boxes.some(o => x0 < o[1] && x1 > o[0] && y0 < o[3] && y1 > o[2])
+          || at.some(([px, py]) => px + 16 > x0 && px - 16 < x1 && py + 16 > y0 && py - 16 < y1);
+        return { ty, hits, taken, box: [x0, x1, y0, y1] };
+      }).filter(o => !o.taken).sort((m, n) => m.hits - n.hits)[0];
+      if (!spot || (boxes.length && spot.hits > 4)) continue;   // the newest label always shows
+      boxes.push(spot.box);
+      text(label, cx, spot.ty, `600 19px ${MONO}`, GAIN, "center", "2px");
+    }
   } else {
     line(gx0, gy1 - 40, gx1, gy1 - 40, 2, MUTED, [4, 10]);
     c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.arc(gx0 + 12, gy1 - 40, 11, 0, 7); c.fill(); c.stroke();
