@@ -735,19 +735,19 @@
    "createTime": "2026-11-14T09:53:10.023357Z",
    "fields": {
     "closePx": {
-     "nullValue": null
+     "doubleValue": 85.92
     },
     "closed": {
-     "nullValue": null
+     "stringValue": "2026-12-23"
     },
     "createdAt": {
      "timestampValue": "2026-11-14T09:53:09.985Z"
     },
     "finalPct": {
-     "nullValue": null
+     "doubleValue": -12.213136045134393
     },
     "grossPct": {
-     "nullValue": null
+     "doubleValue": -12.213136045134393
     },
     "logo": {
      "stringValue": "https://assets.parqet.com/logos/symbol/SNDK?format=png&size=64"
@@ -762,7 +762,7 @@
      "doubleValue": 0.46
     },
     "status": {
-     "stringValue": "active"
+     "stringValue": "closed"
     },
     "ticker": {
      "stringValue": "SNDK"
@@ -780,7 +780,7 @@
            "stringValue": "2026-11-13"
           },
           "k": {
-           "doubleValue": 1
+           "integerValue": "1"
           },
           "px": {
            "doubleValue": 109.625
@@ -792,7 +792,7 @@
            "stringValue": "buy"
           },
           "wt": {
-           "doubleValue": 20
+           "integerValue": "20"
           }
          }
         }
@@ -850,6 +850,27 @@
           },
           "wt": {
            "doubleValue": 5.6717
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "asOf": {
+           "stringValue": "2026-12-23"
+          },
+          "d": {
+           "stringValue": "2026-12-23"
+          },
+          "px": {
+           "doubleValue": 85.92
+          },
+          "sh": {
+           "doubleValue": 378.053451
+          },
+          "t": {
+           "stringValue": "sell"
           }
          }
         }
@@ -913,25 +934,25 @@
     }
    },
    "name": "projects/albassam-fund/databases/(default)/documents/trades/O440EidtOAXrkoc2xbMi",
-   "updateTime": "2026-11-27T22:15:26.510177Z"
+   "updateTime": "2026-12-23T17:54:50.310671Z"
   },
   {
    "createTime": "2026-11-20T15:48:43.291348Z",
    "fields": {
     "closePx": {
-     "nullValue": null
+     "doubleValue": 137.67
     },
     "closed": {
-     "nullValue": null
+     "stringValue": "2026-12-23"
     },
     "createdAt": {
      "timestampValue": "2026-11-20T15:48:43.191Z"
     },
     "finalPct": {
-     "nullValue": null
+     "doubleValue": 1.4517317612380323
     },
     "grossPct": {
-     "nullValue": null
+     "doubleValue": 1.4517317612380323
     },
     "logo": {
      "stringValue": "https://assets.parqet.com/logos/symbol/NVDA?format=png&size=64"
@@ -946,7 +967,7 @@
      "nullValue": null
     },
     "status": {
-     "stringValue": "active"
+     "stringValue": "closed"
     },
     "ticker": {
      "stringValue": "NVDA"
@@ -983,6 +1004,27 @@
           }
          }
         }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "asOf": {
+           "stringValue": "2026-12-23"
+          },
+          "d": {
+           "stringValue": "2026-12-23"
+          },
+          "px": {
+           "doubleValue": 137.67
+          },
+          "sh": {
+           "doubleValue": 132.50703
+          },
+          "t": {
+           "stringValue": "sell"
+          }
+         }
+        }
        }
       ]
      }
@@ -992,7 +1034,7 @@
     }
    },
    "name": "projects/albassam-fund/databases/(default)/documents/trades/Q44XCByqmKs9BS8jLjro",
-   "updateTime": "2026-11-27T22:15:26.510177Z"
+   "updateTime": "2026-12-23T17:55:14.355981Z"
   },
   {
    "createTime": "2026-07-04T15:20:48.392587Z",
@@ -1219,19 +1261,19 @@
    "createTime": "2026-10-30T13:54:40.314233Z",
    "fields": {
     "closePx": {
-     "nullValue": null
+     "doubleValue": 94.13
     },
     "closed": {
-     "nullValue": null
+     "stringValue": "2026-12-23"
     },
     "createdAt": {
      "timestampValue": "2026-10-30T13:54:40.232Z"
     },
     "finalPct": {
-     "nullValue": null
+     "doubleValue": -19.979548250309545
     },
     "grossPct": {
-     "nullValue": null
+     "doubleValue": -19.979548250309545
     },
     "logo": {
      "stringValue": "https://assets.parqet.com/logos/symbol/NBIS?format=png&size=64"
@@ -1246,7 +1288,7 @@
      "doubleValue": 4.14
     },
     "status": {
-     "stringValue": "active"
+     "stringValue": "closed"
     },
     "ticker": {
      "stringValue": "NBIS"
@@ -1264,7 +1306,7 @@
            "stringValue": "2026-10-30"
           },
           "k": {
-           "doubleValue": 1
+           "integerValue": "1"
           },
           "px": {
            "doubleValue": 159.54
@@ -1291,7 +1333,7 @@
            "stringValue": "2026-11-05"
           },
           "k": {
-           "doubleValue": 1
+           "integerValue": "1"
           },
           "px": {
            "doubleValue": 132.85
@@ -1303,7 +1345,7 @@
            "stringValue": "buy"
           },
           "wt": {
-           "doubleValue": 15
+           "integerValue": "15"
           }
          }
         }
@@ -1339,10 +1381,10 @@
            "stringValue": "2026-11-13"
           },
           "k": {
-           "doubleValue": 1
+           "integerValue": "1"
           },
           "px": {
-           "doubleValue": 115
+           "integerValue": "115"
           },
           "sh": {
            "doubleValue": 173.913043
@@ -1351,7 +1393,7 @@
            "stringValue": "buy"
           },
           "wt": {
-           "doubleValue": 20
+           "integerValue": "20"
           }
          }
         }
@@ -1409,6 +1451,27 @@
           },
           "wt": {
            "doubleValue": 5.6717
+          }
+         }
+        }
+       },
+       {
+        "mapValue": {
+         "fields": {
+          "asOf": {
+           "stringValue": "2026-12-23"
+          },
+          "d": {
+           "stringValue": "2026-12-23"
+          },
+          "px": {
+           "doubleValue": 94.13
+          },
+          "sh": {
+           "doubleValue": 859.022601
+          },
+          "t": {
+           "stringValue": "sell"
           }
          }
         }
@@ -1502,7 +1565,7 @@
     }
    },
    "name": "projects/albassam-fund/databases/(default)/documents/trades/nzsDAGEB2jvPGt0dTbON",
-   "updateTime": "2026-11-27T22:15:26.510177Z"
+   "updateTime": "2026-12-23T17:54:39.378610Z"
   },
   {
    "createTime": "2026-07-29T17:31:09.116543Z",
