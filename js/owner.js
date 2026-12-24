@@ -6,13 +6,13 @@
 // account, and Firestore rules still check every write.
 // ============================================================
 
-import { addPick, addWt, cashProblem, kNow, newPick, unreadable } from "./cashpick.js?v=54";
-import { firebaseConfig, OWNER_EMAIL } from "./config.js?v=54";
-import { store, sellOut } from "./store.js?v=54";
-import { state } from "./live.js?v=54";
-import { checkTicker, fetchProfile } from "./prices.js?v=54";
-import { today, derive, lastAdd, cashPct, parseNum, share, withK } from "./roi.js?v=54";
-import { day, esc, pct1 } from "./shell.js?v=54";
+import { addPick, addWt, cashProblem, kNow, newPick, unreadable } from "./cashpick.js?v=55";
+import { firebaseConfig, OWNER_EMAIL } from "./config.js?v=55";
+import { store, sellOut } from "./store.js?v=55";
+import { state } from "./live.js?v=55";
+import { checkTicker, fetchProfile } from "./prices.js?v=55";
+import { today, derive, lastAdd, cashPct, parseNum, share, withK } from "./roi.js?v=55";
+import { day, esc, pct1 } from "./shell.js?v=55";
 
 // Self-repair on the owner's signed-in visit, once the live record is in.
 // Both steps write nothing once done:
@@ -42,7 +42,7 @@ export async function healRecord() {
 export async function closedCard(id) {
   const t = state.trades.find(x => x.id === id);
   if (t?.status !== "closed") return;
-  try { await (await import("./card.js?v=54")).shareCall(t); } catch (e) { console.error("share card failed:", e); }
+  try { await (await import("./card.js?v=55")).shareCall(t); } catch (e) { console.error("share card failed:", e); }
 }
 
 export async function startOwner() {

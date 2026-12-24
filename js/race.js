@@ -4,12 +4,12 @@
 // Everything re-renders from live(): trades, pot and quotes.
 // ============================================================
 
-import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=54";
-import { live, state } from "./live.js?v=54";
-import { statPct, share, contribPts, simulate } from "./roi.js?v=54";
-import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=54";
-import { raceChart, bindRaceControls, viewValues, chartClaim } from "./chart.js?v=54";
-import { podiumClaim, numbersClaim, monthsClaim, yearsClaim, attributionClaim } from "./claims.js?v=54";
+import { initShell, observeReveals, onReveal, roll, countTo, usd0, pct1, shortUsd, day, dayYear, month, esc, logoHtml, pctClass, onPot } from "./shell.js?v=55";
+import { live, state } from "./live.js?v=55";
+import { statPct, share, contribPts, simulate } from "./roi.js?v=55";
+import { loadRace, raceSummary, seriesStats, monthly, cagr, yearly, yearsOn } from "./series.js?v=55";
+import { raceChart, bindRaceControls, viewValues, chartClaim } from "./chart.js?v=55";
+import { podiumClaim, numbersClaim, monthsClaim, yearsClaim, attributionClaim } from "./claims.js?v=55";
 
 const $ = (id) => document.getElementById(id);
 // a chart's title is its claim: one sentence from the data, rewritten on every refresh (claims.js)
@@ -30,7 +30,7 @@ let race = null, status = "loading", key = "", seq = 0;
 /* ---------- header: the line maze, our fund's path climbing out of it ---------- */
 let maze = null;
 const phone = innerWidth < 720;
-import("./maze.js?v=54")
+import("./maze.js?v=55")
   .then(m => m.startMaze($("rhMaze"), { labelsEl: $("rhLabels"), cols: phone ? 8 : 12, rows: phone ? 7 : 9, seed: 20260712, spin: 0.035,
     box: m.freeBox($("rhMaze"), document.querySelector(".rh-copy"), undefined, { top: 128, bottom: 80 }) }))   // 128: under the CAGR pill; 80: the chart panel overlaps the header
   .then(mz => { maze = mz; feedMaze(); })
@@ -78,7 +78,7 @@ new IntersectionObserver(async ([e], obs) => {
   if (!e.isIntersecting) return;
   obs.disconnect();
   try {
-    const { startTowers } = await import("./bars3d.js?v=54");
+    const { startTowers } = await import("./bars3d.js?v=55");
     towers = await startTowers($("pdCanvas"), $("pdLabels"), { yaw0: -0.45, pitch: 0.35, spin: 0.06 });
     podium();
   } catch (err) { console.warn("3D podium unavailable:", err); $("pdStage").classList.add("fallback"); }

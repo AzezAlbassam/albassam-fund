@@ -5,8 +5,8 @@
 //   history("MU", "2026-07-01") -> { dates: ["2026-07-01", ...], closes: [..] }
 // ============================================================
 
-import { DEMO } from "./config.js?v=54";
-import { proxiedJson, savedSeries } from "./prices.js?v=54";
+import { DEMO } from "./config.js?v=55";
+import { proxiedJson, savedSeries } from "./prices.js?v=55";
 
 const TTL = 30 * 60 * 1000;
 const inflight = {};

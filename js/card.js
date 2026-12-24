@@ -8,13 +8,14 @@
 //   CALL CLOSED  the final return leads
 //   ADDED MORE / AVERAGED DOWN  the latest buy on an open call: what it
 //                did to the average price leads (the manager picks it)
-// Percent first; the stock's own price is the only dollar figure.
+// Every card carries the price in and the price out (now, while it is open).
+// Percent first; the stock's own prices are the only dollar figures.
 // ============================================================
 
-import { state } from "./live.js?v=54";
-import { afterClose, atPeak, blendedPct, cashUsed, contribPts, derive, share, simulate, today } from "./roi.js?v=54";
-import { history } from "./history.js?v=54";
-import { pct1, usd2, day, dayYear, daysBetween, onPot, openClass } from "./shell.js?v=54";
+import { state } from "./live.js?v=55";
+import { afterClose, atPeak, blendedPct, cashUsed, contribPts, derive, exitPx, share, simulate, today } from "./roi.js?v=55";
+import { history } from "./history.js?v=55";
+import { pct1, usd2, day, dayYear, daysBetween, onPot, openClass } from "./shell.js?v=55";
 
 const W = 1080, H = 1350;
 const GAIN = "#0E7C47", INK = "#0B0B0C", PAPER = "#FFFFFF", CANVAS = "#DEDDD6", MUTED = "#585861", LOSS = "#D92D20", HAIR = "rgba(11,11,12,.16)";
@@ -41,6 +42,16 @@ export function addFacts(t) {
   };
 }
 
+// The prices behind the result, as Portfolio prints them: the average paid, then
+// the average sold at, or today's price while the call is open. A part sale
+// counts in the return too, so it gets its own line.
+export function cardPrices(t, quotes = state.quotes) {
+  const d = derive(t), sold = exitPx(t), now = quotes[t.ticker]?.c, many = (k) => (t.txns || []).filter(x => x.t === k).length > 1;
+  const row = (k, v) => [k, v > 0 ? usd2(v) : "…"];
+  return [row(many("buy") ? "AVG BUY" : "BUY", d.avgCost),
+    ...(isOpen(t) ? [...(sold != null ? [row("SOLD PART", sold)] : []), row("NOW", now)] : [row(many("sell") ? "AVG SELL" : "SELL", sold)])];
+}
+
 // What the card says, separate from how it is drawn (and easy to check).
 export function cardFacts(t, quotes = state.quotes, on = today(), add = false) {
   const open = isOpen(t), end = open ? on : t.closed || t.opened;
@@ -54,16 +65,17 @@ export function cardFacts(t, quotes = state.quotes, on = today(), add = false) {
       chip: m < 0 ? "AVERAGED DOWN" : "ADDED MORE",
       label: m < 0 ? "AVERAGE PRICE LOWERED BY" : m > 0 ? "AVERAGE PRICE RAISED BY" : "AVERAGE PRICE UNCHANGED",
       hero: Math.abs(m).toFixed(1) + "%",
-      when: `Added ${day(a.date)} at ${usd2(a.px)}  ·  opened ${day(t.opened)}`,
+      when: `Added ${day(a.date)}  ·  opened ${day(t.opened)}`,
+      prices: [["THIS BUY", usd2(a.px)], ["NOW", quotes[t.ticker]?.c > 0 ? usd2(quotes[t.ticker].c) : "…"]],
       stats: [["AVERAGE WAS", usd2(a.was)], ["AVERAGE NOW", usd2(a.now)],
         ["ADDED TO POSITION", a.grew == null ? "…" : "+" + +a.grew.toFixed(a.grew < 10 ? 1 : 0) + "%"]],
     };
   }
   const kind = !open ? "closed" : held <= 1 ? "new" : "open";
-  const d = derive(t), added = open ? null : contribPts(t, state.trades);   // the same "on the fund" figure as Portfolio
+  const added = contribPts(t, state.trades, quotes);   // the same "on the fund" figure as Portfolio
   const w = share(t, state.trades), size = w > 0 ? +w.toFixed(1) + "%" : null;   // open: its share of today's pot
   return {
-    kind, pct, held, end,
+    kind, pct, held, end, prices: cardPrices(t, quotes),
     chip: { new: "NEW CALL", open: "OPEN CALL", closed: "CALL CLOSED" }[kind],
     label: { new: "SHARE OF THE POT", open: "RETURN SO FAR", closed: "RETURN ON THIS CALL" }[kind],
     hero: kind === "new" ? size ?? "NEW" : pct == null ? "…" : pct1(pct),
@@ -74,8 +86,7 @@ export function cardFacts(t, quotes = state.quotes, on = today(), add = false) {
       t.pur > 0 && (open ? `${+t.pur}% purification at close` : (t.grossPct ?? t.finalPct) > 0 && `after ${+t.pur}% purification`)].filter(Boolean).join("  ·  "),
     stats: [
       kind === "new" ? ["OPENED", day(t.opened)] : [atPeak(t) ? "PEAK SHARE OF POT" : "SHARE OF POT", size ?? "Unsized"],
-      open ? ["BOUGHT AT", d.avgCost > 0 ? usd2(d.avgCost) : "…"]
-        : ["ON THE FUND", added != null ? onPot(added) : "Unsized"],
+      kind === "new" ? ["RETURN SO FAR", pct == null ? "…" : pct1(pct)] : ["ON THE FUND", added != null ? onPot(added) : t.wt > 0 ? "…" : "Unsized"],
     ],
   };
 }
@@ -158,7 +169,20 @@ export async function drawCard(t, add = false) {
   line(L, my + 96, R, my + 96, 2, INK);
 
   // the call: ticker, company, dates
-  text(t.ticker, L - 4, 372, `700 150px ${SANS}`, INK, "left", "-5px");
+  // on the right the price in and out, one line each; the ticker and the name keep clear of them
+  const pf = `600 46px ${SANS}`, kf = `500 20px ${MONO}`;
+  c.font = pf; c.letterSpacing = "-1px"; const pv = Math.max(...f.prices.map(([, v]) => c.measureText(v).width));
+  c.font = kf; c.letterSpacing = "2px"; const pk = Math.max(...f.prices.map(([k]) => c.measureText(k).width));
+  const px0 = R - pv - 22 - pk, step = f.prices.length > 2 ? 58 : 70, py = f.prices.length > 2 ? 268 : 290;
+  f.prices.forEach(([k, v], i) => {
+    text(k, px0, py + i * step - 4, kf, MUTED, "left", "2px");
+    text(v, R, py + i * step, pf, INK, "right", "-1px");
+  });
+  line(px0 - 28, py - 38, px0 - 28, py + (f.prices.length - 1) * step + 6, 2, HAIR);
+  const room = px0 - 56 - L;
+  let ts = 150;
+  do { c.font = `700 ${ts}px ${SANS}`; c.letterSpacing = "-5px"; } while (c.measureText(t.ticker).width > room && (ts -= 5) > 60);
+  text(t.ticker, L - 4, 372, c.font, INK, "left", "-5px");
   c.font = `400 34px ${SANS}`; c.letterSpacing = "0px";
   let name = t.name || "";
   while (name && c.measureText(name).width > CW - 112) name = name.slice(0, -2).trimEnd() + "…";
@@ -212,6 +236,7 @@ export async function drawCard(t, add = false) {
       }).filter(o => !o.taken).sort((m, n) => m.hits - n.hits)[0];
       if (!spot || (boxes.length && spot.hits > 4)) continue;   // the newest label always shows
       boxes.push(spot.box);
+      c.textAlign = "center"; c.lineWidth = 9; c.lineJoin = "round"; c.strokeStyle = PAPER; c.strokeText(label, cx, spot.ty);   // paper behind it: the dashed line never runs through the word
       text(label, cx, spot.ty, `600 19px ${MONO}`, GAIN, "center", "2px");
     }
   } else {
